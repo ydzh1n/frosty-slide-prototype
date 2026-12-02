@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#dff5ff">
+<meta name="theme-color" content="#8fd3f0">
 <title>Frosty Slide — Ледяной маршрут</title>
 <style>
 :root{
@@ -14,11 +14,11 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{
   font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);
-  background:radial-gradient(ellipse at 50% 15%,#fff 0%,#e9f8ff 45%,#b9e3f5 100%);
+  background:radial-gradient(ellipse at 50% 15%,#d9f2fc 0%,#9dd8f2 52%,#69b8df 100%);
   user-select:none;-webkit-user-select:none;touch-action:none
 }
 #gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.24),transparent 22%,transparent 78%,rgba(30,111,157,.08))}
+#vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 22%,transparent 78%,rgba(16,84,126,.16))}
 .topbar{
  position:absolute;top: max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
  width:min(900px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -49,7 +49,8 @@ body{
 .action.secondary{background:linear-gradient(180deg,#61c8e9,#1789bd);box-shadow:0 6px 0 #08628e,0 12px 24px #08628e35}
 .action:disabled{filter:grayscale(.7);opacity:.45;cursor:not-allowed}
 #pauseBtn{pointer-events:auto;width:43px;height:43px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:#236486;font-size:17px;font-weight:900;box-shadow:0 6px 18px #367da51c;cursor:pointer}
-#overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:rgba(15,65,91,.22);backdrop-filter:blur(7px);padding:18px}
+#overlay,#orientationNotice{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:rgba(15,65,91,.22);backdrop-filter:blur(7px);padding:18px}
+#orientationNotice{z-index:20;background:rgba(10,40,60,.85);display:none}
 .panel{width:min(440px,100%);padding:30px 28px 26px;text-align:center;border:1px solid #fff;border-radius:28px;
  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(229,248,255,.96));box-shadow:0 24px 70px #14527340;position:relative;overflow:hidden}
 .panel:before{content:"";position:absolute;width:210px;height:210px;right:-90px;top:-110px;border-radius:50%;background:#bcecff80}
@@ -86,37 +87,64 @@ body{
 </header>
 <div id="energyWrap" style="display:none"><div id="energy"></div></div>
 <div class="bottom-ui" id="bottomUI" style="display:none">
- <div class="tip"><b>Скольжение:</b> проведи мышью или пальцем, чтобы задать импульс. <b>Двойной клик</b> — тормоз.</div>
+ <div class="tip"><b>Скольжение:</b> зажми и потяни для прицеливания. <b>Двойной клик</b> — тормоз.</div>
  <button class="action" id="brakeBtn" title="Экстренная остановка (расходует энергию)">✦ ТОРМОЗ</button>
  <button class="action secondary" id="jumpBtn">↟ ПРЫЖОК</button>
 </div>
 <div id="toast"></div>
+
+<!-- Предупреждение об ориентации устройства -->
+<div id="orientationNotice">
+ <div class="panel">
+  <div class="hero">🔄</div>
+  <div class="eyebrow">ОРИЕНТАЦИЯ ЭКРАНА</div>
+  <h1>Поверните экран</h1>
+  <p>Для лучшего игрового опыта переверните устройство в альбомный (горизонтальный) режим.</p>
+ </div>
+</div>
+
 <div id="overlay"><div class="panel">
  <div class="hero">🐧</div><div class="eyebrow">ЛЕДЯНОЕ ПРИКЛЮЧЕНИЕ</div>
  <h1 id="panelTitle">Frosty Slide</h1>
- <p id="panelText">Помоги пингвину собрать трёх птенцов. Рассчитывай скольжение, обходи айсберги и перепрыгивай трещины!</p>
+ <p id="panelText">Помоги пингвину собрать трёх птенцов. Рассчитывай скольжение, обходи айсберги, собирай рыбу для энергии и перепрыгивай трещины!</p>
  <button class="action" id="startBtn">НАЧАТЬ ИГРУ</button>
- <p class="controls-note">WASD / стрелки или свайп мышью и пальцем · Пробел — прыжок · Двойной клик — тормоз</p>
+ <p class="controls-note">WASD / стрелки или зажми и потяни мышь/палец · Пробел — прыжок · Двойной клик — тормоз</p>
  </div></div>
+
 <script>
 (() => {
 'use strict';
 const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const imgs={};
-['penguin','chick','iceberg','crack'].forEach(name=>{const im=new Image();im.src=`assets/${name}.png`;imgs[name]=im;});
+['penguin','chick','iceberg','crack','fish'].forEach(name=>{const im=new Image();im.src=`assets/${name}.png`;imgs[name]=im;});
 let W=innerWidth,H=innerHeight,dpr=1,last=0,elapsed=0,toastTimer=0;
-const state={mode:'menu',time:60,lives:3,collected:0,total:3,energy:100,wind:0,windTime:0,shake:0,flash:0};
+const state={mode:'menu',time:60,lives:3,collected:0,total:3,energy:100,lastEnergyUseTime:0,wind:0,windTime:0,nextWindIn:8,shake:0,flash:0};
 const player={x:0,y:0,vx:0,vy:0,r:19,jumpUntil:0,hitUntil:0,angle:0};
-let rocks=[],cracks=[],chicks=[],particles=[],snow=[],windBursts=[];
+let rocks=[],cracks=[],chicks=[],fishes=[],particles=[],snow=[],windBursts=[];
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const now=()=>performance.now();
+
+let pointer = null;
+let currentPointerPos = null;
+
+function checkOrientation(){
+ const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || ('ontouchstart' in window && W < 900);
+ if(isMobile && H > W){
+  $('orientationNotice').style.display = 'grid';
+ } else {
+  $('orientationNotice').style.display = 'none';
+ }
+}
+
 function resize(){
  W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+ checkOrientation();
  if(state.mode==='menu')draw();
 }
+
 function safePoint(radius,placed){
  for(let n=0;n<250;n++){
   const x=rand(55,W-55),y=rand(115,H-105);
@@ -125,18 +153,22 @@ function safePoint(radius,placed){
  }
  return{x:rand(60,W-60),y:rand(130,H-120)};
 }
+
 function init(){
  player.x=W*.5;player.y=H*.55;player.vx=player.vy=0;player.jumpUntil=0;player.hitUntil=0;
- rocks=[];cracks=[];chicks=[];particles=[];windBursts=[];
+ rocks=[];cracks=[];chicks=[];fishes=[];particles=[];windBursts=[];
  const placed=[];
  for(let i=0;i<6;i++){const p=safePoint(rand(25,35),placed);const o={...p,r:rand(27,38),phase:rand(0,6)};rocks.push(o);placed.push(o);}
  for(let i=0;i<2;i++){const p=safePoint(60,placed);const c={...p,len:rand(125,175),angle:rand(-Math.PI,Math.PI),w:22};cracks.push(c);placed.push({...p,r:70});}
  for(let i=0;i<state.total;i++){const p=safePoint(15,placed);const c={...p,r:17,bob:rand(0,6),got:false};chicks.push(c);placed.push(c);}
+ for(let i=0;i<3;i++){const p=safePoint(14,placed);const f={...p,r:14,bob:rand(0,6),got:false};fishes.push(f);placed.push(f);}
  for(let i=0;i<75;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:rand(.5,2),s:rand(8,25),a:rand(.15,.5)});
- state.time=60;state.lives=3;state.collected=0;state.energy=100;state.wind=0;state.windTime=0;state.shake=0;state.flash=0;elapsed=0;
+ state.time=60;state.lives=3;state.collected=0;state.energy=100;state.lastEnergyUseTime=now();state.wind=0;state.windTime=0;state.nextWindIn=rand(8,12);state.shake=0;state.flash=0;elapsed=0;
  updateUI();
 }
+
 function showToast(text){$('toast').textContent=text;$('toast').classList.add('show');toastTimer=1.5;}
+
 function updateUI(){
  $('timer').textContent=Math.ceil(state.time);
  $('chicks').textContent=`${state.collected} / ${state.total}`;
@@ -144,11 +176,13 @@ function updateUI(){
  $('energy').style.width=state.energy+'%';
  $('brakeBtn').disabled=state.energy<35;
 }
+
 function begin(){
  init();state.mode='playing';$('overlay').style.display='none';
  $('topbar').style.display='flex';$('bottomUI').style.display='flex';$('energyWrap').style.display='block';
  showToast('Собери всех птенцов!');
 }
+
 function finish(won,reason){
  if(state.mode!=='playing')return;state.mode=won?'won':'lost';
  $('panelTitle').textContent=won?'Уровень пройден!':'Попробуй ещё раз';
@@ -156,31 +190,42 @@ function finish(won,reason){
  $('startBtn').textContent=won?'ИГРАТЬ ЕЩЁ':'ПОВТОРИТЬ';
  $('overlay').style.display='grid';
 }
+
 function addBurst(x,y,color,count=12){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),s=rand(1,5);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,.8),max:.8,r:rand(1.5,3.5),color});}
 }
+
 function impulse(dx,dy){
  if(state.mode!=='playing')return;
+ const speed = Math.hypot(player.vx, player.vy);
+ if(speed > 0.6) return;
+ 
  const d=Math.hypot(dx,dy);if(d<12)return;
  const power=clamp(d*.095,5,13.5),nx=dx/d,ny=dy/d;
  player.vx=clamp(player.vx+nx*power,-15,15);player.vy=clamp(player.vy+ny*power,-15,15);
  player.angle=Math.atan2(player.vy,player.vx);
  addBurst(player.x,player.y,'#ffffff',5);
 }
+
 function brake(){
  if(state.mode!=='playing'||state.energy<35)return;
- state.energy-=35;player.vx*=.12;player.vy*=.12;
+ state.energy-=35;
+ state.lastEnergyUseTime=now();
+ player.vx*=.12;player.vy*=.12;
  addBurst(player.x,player.y,'#ffd36d',18);showToast('Экстренное торможение!');
  updateUI();
 }
+
 function jump(){
  if(state.mode!=='playing'||now()<player.jumpUntil)return;
  player.jumpUntil=now()+780;addBurst(player.x,player.y,'#dffaff',10);showToast('Прыжок!');
 }
+
 function pointSegmentDistance(px,py,x1,y1,x2,y2){
  const dx=x2-x1,dy=y2-y1,t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
 }
+
 function damage(reason,ox,oy){
  if(now()<player.hitUntil||state.mode!=='playing')return;
  state.lives--;player.hitUntil=now()+1250;state.shake=.35;state.flash=.22;
@@ -188,18 +233,26 @@ function damage(reason,ox,oy){
  addBurst(player.x,player.y,'#8edcf5',22);showToast(reason);updateUI();
  if(state.lives<=0)finish(false,'Все жизни закончились. Попробуй ещё раз!');
 }
+
 function update(dt){
  if(state.mode!=='playing')return;
  state.time-=dt;if(state.time<=0){state.time=0;updateUI();finish(false,'Время вышло! Попробуй пройти маршрут быстрее.');return;}
  elapsed+=dt;
- // Ветер периодически меняет траекторию, но заранее обозначается полосами.
- if(state.windTime<=0&&Math.random()<dt*.22){state.wind=rand(-1,1);state.windTime=rand(1.4,2.4);showToast('Порыв ветра!');}
+
+ if(now() - state.lastEnergyUseTime > 10000 && state.energy < 100){
+  state.energy = Math.min(100, state.energy + dt * 15);
+ }
+
+ if(state.windTime<=0){
+  state.nextWindIn-=dt;
+  if(state.nextWindIn<=0){state.wind=rand(-1,1);state.windTime=rand(1.4,2.4);state.nextWindIn=rand(8,12);showToast('Порыв ветра!');}
+ }
  if(state.windTime>0){state.windTime-=dt;player.vx+=state.wind*10*dt;}
  player.x+=player.vx;player.y+=player.vy;
  const friction=Math.pow(.978,dt*60);player.vx*=friction;player.vy*=friction;
  if(Math.abs(player.vx)<.035)player.vx=0;if(Math.abs(player.vy)<.035)player.vy=0;
  if(Math.hypot(player.vx,player.vy)>.1)player.angle=Math.atan2(player.vy,player.vx);
- // Отскок от границ игрового поля.
+ 
  if(player.x<player.r){player.x=player.r;player.vx=Math.abs(player.vx)*.65;}
  if(player.x>W-player.r){player.x=W-player.r;player.vx=-Math.abs(player.vx)*.65;}
  if(player.y<player.r+65){player.y=player.r+65;player.vy=Math.abs(player.vy)*.65;}
@@ -222,6 +275,9 @@ function update(dt){
   c.got=true;state.collected++;addBurst(c.x,c.y,'#ffdf7b',18);showToast('Птенец спасён!');updateUI();
   if(state.collected===state.total){finish(true);return;}
  }}
+ for(const f of fishes){if(!f.got&&Math.hypot(player.x-f.x,player.y-f.y)<player.r+f.r+5){
+  f.got=true;state.energy=100;addBurst(f.x,f.y,'#ffb03b',18);showToast('Энергия восстановлена!');updateUI();
+ }}
  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy*=.97;p.life-=dt;}
  particles=particles.filter(p=>p.life>0);
  for(const s of snow){s.y+=s.s*dt;if(s.y>H){s.y=-5;s.x=Math.random()*W;}s.x+=Math.sin(elapsed+s.y*.01)*.12;}
@@ -230,10 +286,122 @@ function update(dt){
  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show');}
  updateUI();
 }
+
 function drawImage(name,x,y,w,h,rotation=0,alpha=1){
  const im=imgs[name];if(!im||!im.complete||!im.naturalWidth)return false;
  ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha=alpha;ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;
 }
+
+function drawAimArrow(x, y) {
+ const speed = Math.hypot(player.vx, player.vy);
+ if(pointer && currentPointerPos && speed <= 0.6) {
+  const dx = currentPointerPos.x - pointer.x;
+  const dy = currentPointerPos.y - pointer.y;
+  const dist = Math.hypot(dx, dy);
+
+  if(dist > 12) {
+   const angle = Math.atan2(dy, dx);
+   const arrowLen = Math.min(100, dist * 0.75);
+   
+   ctx.save();
+   ctx.translate(x, y);
+   ctx.rotate(angle);
+
+   ctx.strokeStyle = 'rgba(255, 140, 0, 0.45)';
+   ctx.lineWidth = 2;
+   ctx.setLineDash([6, 6]);
+   ctx.beginPath();
+   ctx.moveTo(0, 0);
+   ctx.lineTo(arrowLen + 20, 0);
+   ctx.stroke();
+
+   ctx.setLineDash([]);
+   ctx.strokeStyle = '#ff7700';
+   ctx.fillStyle = '#ffaa00';
+   ctx.lineWidth = 5;
+   ctx.lineCap = 'round';
+   ctx.shadowColor = 'rgba(255, 120, 0, 0.6)';
+   ctx.shadowBlur = 10;
+
+   ctx.beginPath();
+   ctx.moveTo(player.r + 4, 0);
+   ctx.lineTo(player.r + arrowLen, 0);
+   ctx.stroke();
+
+   ctx.beginPath();
+   ctx.moveTo(player.r + arrowLen + 14, 0);
+   ctx.lineTo(player.r + arrowLen - 2, -10);
+   ctx.lineTo(player.r + arrowLen + 2, 0);
+   ctx.lineTo(player.r + arrowLen - 2, 10);
+   ctx.closePath();
+   ctx.fill();
+   ctx.stroke();
+
+   ctx.restore();
+  }
+ }
+}
+
+function drawWindWaves(){
+ if(state.windTime<=0||Math.abs(state.wind)<0.05)return;
+ 
+ const dir=Math.sign(state.wind);
+ const strength=clamp(Math.abs(state.wind),0.15,1);
+ 
+ // Длина линий средняя - достаточно длинная для динамики, но не на весь экран
+ const span = 180 + strength * 120; 
+ const speed = 350 + strength * 200; 
+ 
+ ctx.save();
+ ctx.lineCap='round';
+ 
+ // Уменьшаем количество слоев до 5, чтобы не перегружать экран
+ const layers = 5; 
+ 
+ for(let i=0; i<layers; i++){
+    const spacing = H / layers;
+    // Добавляем немного случайности в позицию Y, чтобы линии не шли идеальными рядами
+    const baseY = (i * spacing) + (spacing/2) + Math.sin(elapsed*1.2 + i*2)*15;
+    
+    const moveX = (elapsed * speed * dir + i * 250) % (W + span);
+    let startX = dir > 0 ? moveX - span : W - moveX;
+    let endX = startX + (span * dir);
+
+    // ЦВЕТ: Светлый, почти белый, но с легким голубым оттенком
+    // Прозрачность ниже, чтобы линии были воздушными
+    const alpha = 0.12 + (strength * 0.18); 
+    
+    // Используем градиент для линии, чтобы края были прозрачными (эффект шлейфа)
+    // Но так как strokeStyle не поддерживает градиент вдоль линии просто, 
+    // мы используем сплошной цвет, но очень светлый.
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    
+    // Тонкая обводка для четкости, но не жирная
+    ctx.lineWidth = 1.5 + (strength * 1.0); 
+
+    // Добавляем легкую тень того же цвета, чтобы линии слегка "светились" на льду
+    ctx.shadowColor = 'rgba(200, 230, 255, 0.4)';
+    ctx.shadowBlur = 4;
+
+    ctx.beginPath();
+    
+    const segments = 10;
+    for(let s=0; s<=segments; s++){
+        const t = s/segments;
+        const px = startX + (endX - startX) * t;
+        
+        // Очень плавная, едва заметная волна
+        const wave = Math.sin(t * Math.PI * 2 + elapsed * 4 + i) * (2 + strength*3);
+        const py = baseY + wave;
+        
+        if(s===0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+ }
+ ctx.restore();
+}
+
 function drawPenguin(x,y,size){
  const airborne=now()<player.jumpUntil,blink=now()<player.hitUntil&&Math.floor(now()/100)%2===0;
  if(blink)return;
@@ -246,38 +414,34 @@ function drawPenguin(x,y,size){
   ctx.fillStyle='#ffad43';ctx.beginPath();ctx.moveTo(-5,-size*.5);ctx.lineTo(5,-size*.5);ctx.lineTo(0,-size*.25);ctx.fill();
  }
  ctx.restore();
+
+ drawAimArrow(x, y);
 }
+
 function draw(){
  ctx.clearRect(0,0,W,H);
- // Ледяная подложка с мягким радиальным свечением.
- const g=ctx.createRadialGradient(W*.5,H*.35,10,W*.5,H*.5,Math.max(W,H)*.75);
- g.addColorStop(0,'#f8fdff');g.addColorStop(.55,'#e5f6fd');g.addColorStop(1,'#b9e1f2');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- // Едва заметная фактура и ледяные прожилки.
- ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#8fc9e2';ctx.lineWidth=1;
+ // Насыщенный ледяно-голубой фон
+ const g=ctx.createRadialGradient(W*.5,H*.35,10,W*.5,H*.5,Math.max(W,H)*.78);
+ g.addColorStop(0,'#dff4fc');g.addColorStop(.52,'#a4dbf3');g.addColorStop(1,'#6cb9de');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#57a7cf';ctx.lineWidth=1.2;
  for(let i=0;i<12;i++){const y=(i/12)*H+Math.sin(i*8)*18;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(W*.3,y-25,W*.65,y+30,W,y-10);ctx.stroke();}
  ctx.restore();
- // Декоративные снежинки.
  for(const s of snow){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
- // Зона ветра: линии показывают направление воздействия.
- if(state.windTime>0){ctx.save();ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.lineCap='round';
-  for(let i=0;i<7;i++){let y=H*.25+i*24,x=((elapsed*180*state.wind+W+i*110)%(W+120))-60;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+state.wind*55,y-9);ctx.stroke();}ctx.restore();}
- // Трещины — рисуем картинкой, а если её нет, контрастной ледяной щелью.
+ drawWindWaves();
  for(const c of cracks){
   if(!drawImage('crack',c.x,c.y,c.len,c.w,c.angle)){
    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);ctx.fillStyle='#17445d';ctx.shadowColor='#4e8ba6';ctx.shadowBlur=7;
-   ctx.beginPath();ctx.moveTo(-c.len/2,0);ctx.lineTo(-c.len*.25,-7);ctx.lineTo(-c.len*.12,5);ctx.lineTo(0,-8);ctx.lineTo(c.len*.18,6);ctx.lineTo(c.len*.32,-5);ctx.lineTo(c.len/2,0);ctx.lineTo(c.len*.28,5);ctx.lineTo(0,3);ctx.lineTo(-c.len*.3,6);ctx.closePath();ctx.fill();ctx.restore();
+   ctx.beginPath();ctx.moveTo(-c.len/2,0);ctx.lineTo(-c.len*.25,-7);ctx.lineTo(-c.len*.12,5);ctx.lineTo(0,-8);ctx.lineTo(c.len*.18,6);ctx.lineTo(c.len/2,0);ctx.lineTo(c.len*.28,5);ctx.lineTo(0,3);ctx.lineTo(-c.len*.3,6);ctx.closePath();ctx.fill();ctx.restore();
   }
  }
- // Айсберги.
  for(const o of rocks){
-  ctx.save();ctx.globalAlpha=.18;ctx.fillStyle='#286d91';ctx.beginPath();ctx.ellipse(o.x+5,o.y+10,o.r*.9,o.r*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#195575';ctx.beginPath();ctx.ellipse(o.x+5,o.y+10,o.r*.9,o.r*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
   if(!drawImage('iceberg',o.x,o.y,o.r*2.6,o.r*2.6)){
    const rg=ctx.createLinearGradient(o.x-o.r,o.y-o.r,o.x+o.r,o.y+o.r);rg.addColorStop(0,'#a5edff');rg.addColorStop(.5,'#39b4df');rg.addColorStop(1,'#0875b5');
    ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(o.x-o.r*.85,o.y-o.r*.15);ctx.lineTo(o.x-o.r*.45,o.y-o.r*.85);ctx.lineTo(o.x+o.r*.2,o.y-o.r);ctx.lineTo(o.x+o.r*.9,o.y-o.r*.25);ctx.lineTo(o.x+o.r*.65,o.y+o.r*.65);ctx.lineTo(o.x-o.r*.3,o.y+o.r*.8);ctx.closePath();ctx.fill();
    ctx.strokeStyle='#d9f8ff';ctx.lineWidth=2;ctx.stroke();
   }
  }
- // Птенцы с мягким ореолом.
  for(const c of chicks)if(!c.got){
   const bob=Math.sin(elapsed*3+c.bob)*4;
   ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#ffd86b';ctx.beginPath();ctx.arc(c.x,c.y+bob,24,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -287,35 +451,66 @@ function draw(){
    ctx.fillStyle='#263d4b';ctx.beginPath();ctx.arc(c.x-4,c.y+bob-5,2,0,Math.PI*2);ctx.fill();
   }
  }
- // Снежный след позади пингвина.
+
+ for(const f of fishes)if(!f.got){
+  const bob=Math.sin(elapsed*4+f.bob)*3;
+  ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#ffaa2a';ctx.beginPath();ctx.arc(f.x,f.y+bob,18,0,Math.PI*2);ctx.fill();ctx.restore();
+  if(!drawImage('fish',f.x,f.y+bob,32,32)){
+   ctx.fillStyle='#ff9d24';
+   ctx.beginPath();
+   ctx.ellipse(f.x,f.y+bob,10,6,0,0,Math.PI*2);
+   ctx.fill();
+   ctx.beginPath();
+   ctx.moveTo(f.x-8,f.y+bob);
+   ctx.lineTo(f.x-14,f.y+bob-5);
+   ctx.lineTo(f.x-14,f.y+bob+5);
+   ctx.closePath();
+   ctx.fill();
+  }
+ }
+
  const speed=Math.hypot(player.vx,player.vy);
- if(speed>1){ctx.save();ctx.globalAlpha=clamp(speed/14,0,.35);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineCap='round';ctx.setLineDash([5,10]);
+ if(speed>1){ctx.save();ctx.globalAlpha=clamp(speed/14,0,.45);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.lineCap='round';ctx.setLineDash([5,10]);
   ctx.beginPath();ctx.moveTo(player.x-player.vx*2.2,player.y-player.vy*2.2);ctx.lineTo(player.x-player.vx*7,player.y-player.vy*7);ctx.stroke();ctx.restore();}
- // Пингвин и тень.
- ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#155c7d';ctx.beginPath();ctx.ellipse(player.x+4,player.y+9,player.r*.9,player.r*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.globalAlpha=.2;ctx.fillStyle='#114c69';ctx.beginPath();ctx.ellipse(player.x+4,player.y+9,player.r*.9,player.r*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
  drawPenguin(player.x,player.y,player.r);
- // Частицы.
  for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
  if(state.flash>0){ctx.fillStyle=`rgba(255,90,90,${state.flash*.55})`;ctx.fillRect(0,0,W,H);}
 }
+
 function loop(t){
  const dt=Math.min((t-last)/1000||0,0.033);last=t;
  if(state.mode==='playing')update(dt);
  draw();requestAnimationFrame(loop);
 }
-// Input: swipe / mouse drag and keyboard directional impulses.
-let pointer=null,lastTap=0;
+
+let lastTap=0;
 canvas.addEventListener('pointerdown',e=>{
  if(state.mode!=='playing')return;
- pointer={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);
+ pointer={x:e.clientX,y:e.clientY,id:e.pointerId};
+ currentPointerPos={x:e.clientX,y:e.clientY};
+ canvas.setPointerCapture(e.pointerId);
  const t=now();if(t-lastTap<330)brake();lastTap=t;
 });
+
+canvas.addEventListener('pointermove',e=>{
+ if(!pointer||pointer.id!==e.pointerId)return;
+ currentPointerPos={x:e.clientX,y:e.clientY};
+});
+
 canvas.addEventListener('pointerup',e=>{
  if(!pointer||pointer.id!==e.pointerId)return;
- const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+ pointer=null;
+ currentPointerPos=null;
  if(Math.hypot(dx,dy)>12)impulse(dx,dy);
 });
-canvas.addEventListener('pointercancel',()=>pointer=null);
+
+canvas.addEventListener('pointercancel',()=>{
+ pointer=null;
+ currentPointerPos=null;
+});
+
 window.addEventListener('keydown',e=>{
  if(e.code==='Space'){e.preventDefault();jump();return;}
  if(state.mode!=='playing')return;
@@ -327,6 +522,7 @@ $('jumpBtn').addEventListener('click',jump);
 $('brakeBtn').addEventListener('click',brake);
 $('startBtn').addEventListener('click',begin);
 $('pauseBtn').addEventListener('click',togglePause);
+
 function togglePause(){
  if(state.mode==='playing'){
   state.mode='paused';$('panelTitle').textContent='Пауза';$('panelText').textContent='Передохни немного. Лёд никуда не денется.';$('startBtn').textContent='ПРОДОЛЖИТЬ';$('overlay').style.display='grid';
