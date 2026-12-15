@@ -50,6 +50,26 @@ body{
 .stat .label{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#7595a9;font-weight:900}
 .stat .value{font-size:19px;line-height:1.25;font-weight:950;color:#15577e;font-variant-numeric:tabular-nums}
 #hearts{letter-spacing:2px;color:#f06d7b;font-size:17px;white-space:nowrap}
+#coinsInGame{color:#c98a12}
+
+#menuCoinBox{
+ position:absolute;
+ top: calc(14px + env(safe-area-inset-top, 0px));
+ right: calc(14px + env(safe-area-inset-right, 0px));
+ display:none;
+ align-items:center;gap:7px;
+ padding:8px 12px;border-radius:14px;
+ background:rgba(255,246,220,.94);
+ border:1px solid #f3d48a;
+ box-shadow:0 8px 20px #9a6a0826;
+ color:#9a6a08;font-weight:950;font-size:13px;
+ z-index:15;white-space:nowrap;
+}
+#menuCoinBox .coin{
+ width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;
+ background:linear-gradient(145deg,#ffd95e,#e2a412);color:#7c5300;font-size:11px;
+ box-shadow:inset 0 1px 2px #fff8;
+}
 
 .bottom-ui{
  position:absolute;
@@ -69,19 +89,22 @@ body{
 }
 .action:active{transform:translateY(4px);box-shadow:0 2px 0 #c66a16,0 6px 12px #c66a1630}
 .action.secondary{background:linear-gradient(180deg,#61c8e9,#1789bd);box-shadow:0 6px 0 #08628e,0 12px 24px #08628e35}
+.action.ghost{background:linear-gradient(180deg,#eef7fc,#d3e9f5);color:#2b6787;box-shadow:0 5px 0 #a9c8da,0 10px 20px #2b678722}
 .action:disabled{filter:grayscale(.7);opacity:.45;cursor:not-allowed}
 #pauseBtn{
  pointer-events:auto;width:43px;height:43px;border:1px solid var(--line);
  border-radius:14px;background:var(--glass);color:#236486;font-size:17px;font-weight:900;
  box-shadow:0 6px 18px #367da51c;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
-#overlay,#orientationNotice{
+#overlay,#orientationNotice,#shopOverlay,#achOverlay{
  position:absolute;inset:0;display:grid;place-items:center;z-index:10;
  background:rgba(15,65,91,.22);backdrop-filter:blur(7px);padding:18px;
  padding-top: calc(18px + env(safe-area-inset-top, 0px));
  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
 }
 #orientationNotice{z-index:20;background:rgba(10,40,60,.85);display:none}
+#shopOverlay{z-index:30;display:none;background:rgba(10,45,68,.5)}
+#achOverlay{z-index:31;display:none;background:rgba(10,45,68,.5)}
 .panel{width:min(440px,100%);padding:30px 28px 26px;text-align:center;border:1px solid #fff;border-radius:28px;
  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(229,248,255,.96));box-shadow:0 24px 70px #14527340;position:relative;overflow:hidden}
 .panel:before{content:"";position:absolute;width:210px;height:210px;right:-90px;top:-110px;border-radius:50%;background:#bcecff80}
@@ -106,6 +129,86 @@ body{
 }
 #energy{height:100%;width:100%;background:linear-gradient(90deg,#ffd36d,#ff9b35);border-radius:9px;transition:width .15s}
 
+#achToast{
+ position:absolute;left:50%;top: calc(14px + env(safe-area-inset-top, 0px));
+ transform:translateX(-50%) translateY(-120%);
+ display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;
+ background:linear-gradient(135deg,#fff8e3,#ffe9b3);border:1px solid #ffcf66;
+ box-shadow:0 12px 30px #9a6a0833;color:#7c5300;font-weight:900;font-size:12px;
+ z-index:40;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap;
+ max-width:calc(100% - 24px);
+}
+#achToast.show{transform:translateX(-50%) translateY(0)}
+#achToast .ico{font-size:20px}
+#achToast .t{display:flex;flex-direction:column;text-align:left;line-height:1.2}
+#achToast .t small{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#b07a12;font-weight:950}
+
+.badge{
+ display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:8px;
+ border-radius:10px;background:#ef4b5c;color:#fff;font-size:11px;font-weight:950;
+ box-shadow:0 2px 6px #ef4b5c66;vertical-align:middle;line-height:1;
+}
+.btn-wrap{position:relative;display:block}
+#menuButtons{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4px;width:100%}
+#menuButtons .action{width:100%;min-width:190px}
+#menuButtons .pause-secondary{display:none}
+
+#panelCoins{
+ display:none;
+ margin:0 auto 14px!important;
+ padding:7px 14px;
+ border-radius:999px;
+ background:#fff6dc;
+ border:1px solid #f3d48a;
+ color:#9a6a08!important;
+ font-weight:950!important;
+ font-size:13px!important;
+ line-height:1.2;
+ text-align:center!important;
+ width:max-content;
+ max-width:100%;
+}
+
+.shop-panel,.ach-panel{width:min(640px,100%);padding:22px 20px 20px;text-align:left;max-height:calc(100vh - 36px);overflow-y:auto;overflow-x:hidden}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.shop-head h2{margin:0;font-size:22px;color:#125477;letter-spacing:-.5px}
+.shop-coins{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:14px;background:#fff6dc;border:1px solid #f3d48a;color:#9a6a08;font-weight:950;font-size:15px;white-space:nowrap}
+.shop-coins .coin{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(145deg,#ffd95e,#e2a412);color:#7c5300;font-size:12px;box-shadow:inset 0 1px 2px #fff8}
+.shop-tabs{display:flex;gap:8px;margin-bottom:14px;background:#e8f5fb;padding:5px;border-radius:16px}
+.shop-tab{flex:1;border:0;padding:10px 8px;border-radius:12px;background:transparent;color:#5b8399;font-weight:900;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shop-tab.active{background:#fff;color:#125477;box-shadow:0 4px 12px #1d6d8f26}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.shop-item{border:1px solid #cfe9f5;border-radius:18px;background:linear-gradient(170deg,#ffffff,#eaf7fd);padding:12px;text-align:center;display:flex;flex-direction:column;gap:7px;align-items:center}
+.shop-item.owned{border-color:#8fd6a0;background:linear-gradient(170deg,#f2fff5,#dcf7e4)}
+.shop-item.equipped{border-color:#ffc44d;background:linear-gradient(170deg,#fffaf0,#ffefc7);box-shadow:0 0 0 2px #ffc44d55}
+.shop-item .swatch{width:54px;height:54px;border-radius:16px;box-shadow:inset 0 2px 5px #ffffffb0,0 5px 12px #1d6d8f22;display:grid;place-items:center;overflow:hidden}
+.shop-item .swatch img{width:100%;height:100%;object-fit:contain}
+.shop-item .name{font-weight:950;font-size:13px;color:#145a82}
+.shop-item .sub{font-size:10px;color:#7a9cb0;font-weight:800;letter-spacing:.4px;min-height:13px}
+.shop-item .price{font-size:12px;font-weight:950;color:#9a6a08}
+.buy-btn{border:0;border-radius:11px;padding:8px 12px;font-weight:950;font-size:11px;letter-spacing:.5px;cursor:pointer;width:100%;
+ background:linear-gradient(180deg,#ffbd55,#f18a21);color:#fff;box-shadow:0 3px 0 #c66a16;-webkit-tap-highlight-color:transparent}
+.buy-btn:disabled{filter:grayscale(.6);opacity:.5;cursor:not-allowed}
+.buy-btn.equip{background:linear-gradient(180deg,#61c8e9,#1789bd);box-shadow:0 3px 0 #08628e}
+.buy-btn.equipped{background:linear-gradient(180deg,#8fe3a3,#3fae62);box-shadow:0 3px 0 #2b7d46}
+.upg-level{display:flex;gap:4px;justify-content:center}
+.upg-pip{width:16px;height:6px;border-radius:4px;background:#d6eaf3}
+.upg-pip.on{background:linear-gradient(90deg,#ffd36d,#ff9b35)}
+.shop-close{margin-top:14px;width:100%;padding:12px;border:0;border-radius:14px;background:#e8f5fb;color:#41718a;font-weight:950;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.ach-list{display:flex;flex-direction:column;gap:8px}
+.ach-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #cfe9f5;border-radius:16px;background:linear-gradient(170deg,#ffffff,#eef9fe)}
+.ach-item.done{border-color:#8fd6a0;background:linear-gradient(170deg,#f2fff5,#dcf7e4)}
+.ach-item.claimed{opacity:.75}
+.ach-ico{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#e6f4fb}
+.ach-info{flex:1;min-width:0}
+.ach-info .n{font-weight:950;font-size:13px;color:#145a82}
+.ach-info .d{font-size:11px;color:#6c8fa4;line-height:1.3;margin-top:2px}
+.ach-claim{flex:0 0 auto}
+.ach-claim button{border:0;border-radius:11px;padding:8px 12px;font-weight:950;font-size:11px;cursor:pointer;background:linear-gradient(180deg,#ffbd55,#f18a21);color:#fff;box-shadow:0 3px 0 #c66a16;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.ach-claim button:disabled{filter:grayscale(.6);opacity:.55;cursor:not-allowed}
+.ach-claim .got{font-size:11px;font-weight:950;color:#3fae62;white-space:nowrap}
+
 @media(max-width:600px){
  .topbar{align-items:flex-start}
  .brand{padding:7px 10px}
@@ -121,6 +224,9 @@ body{
  .action{padding:13px 15px;font-size:12px;border-radius:15px}
  #energyWrap{top: calc(75px + env(safe-area-inset-top, 0px));width:100px}
  #toast{top: calc(95px + env(safe-area-inset-top, 0px));font-size:11px;padding:8px 12px;}
+ .shop-panel,.ach-panel{padding:16px 13px 14px}
+ .shop-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+ #menuCoinBox{padding:6px 10px;font-size:12px}
 }
 
 @media (max-height: 480px) and (orientation: landscape){
@@ -139,6 +245,10 @@ body{
  .panel p{margin-bottom:10px;font-size:12px}
  .controls-note{margin-top:8px!important;font-size:10px!important}
  .panel .action{min-width:160px;padding:10px 16px;font-size:12px}
+ .shop-panel,.ach-panel{max-height:calc(100vh - 16px);padding:12px 14px}
+ .shop-head h2{font-size:17px}
+ .shop-item .swatch{width:40px;height:40px}
+ .shop-grid{grid-template-columns:repeat(auto-fill,minmax(115px,1fr))}
 }
 </style>
 </head>
@@ -148,18 +258,23 @@ body{
  <div class="brand"><div class="brand-mark">❄</div><div><div class="brand-name">FROSTY SLIDE</div><div class="brand-sub">ANTARCTIC RESCUE</div></div></div>
  <div class="stats">
   <div class="stat"><div class="label">Время</div><div class="value" id="timer">60</div></div>
-  <div class="stat"><div class="label">Птенцы</div><div class="value" id="chicks">0 / 3</div></div>
+  <div class="stat"><div class="label">Птенцы</div><div class="value" id="chicks">0</div></div>
+  <div class="stat"><div class="label">Монеты</div><div class="value" id="coinsInGame">0</div></div>
   <div class="stat"><div class="label">Жизни</div><div class="value" id="hearts">♥ ♥ ♥</div></div>
   <button id="pauseBtn" aria-label="Пауза">Ⅱ</button>
  </div>
 </header>
+
+<div id="menuCoinBox"><span class="coin">★</span><span id="menuCoinValue">0</span></div>
+
 <div id="energyWrap" style="display:none"><div id="energy"></div></div>
 <div class="bottom-ui" id="bottomUI" style="display:none">
- <div class="tip"><b>Скольжение:</b> зажми и потяни для прицеливания. <b>Двойной клик</b> — тормоз.</div>
+ <div class="tip"><b>Скольжение:</b> зажми и потяни для прицеливания. Камера следует за пингвином. <b>Двойной клик</b> — тормоз.</div>
  <button class="action" id="brakeBtn" title="Экстренная остановка (расходует энергию)">✦ ТОРМОЗ</button>
  <button class="action secondary" id="jumpBtn">↟ ПРЫЖОК</button>
 </div>
 <div id="toast"></div>
+<div id="achToast"><span class="ico">🏆</span><span class="t"><small>Достижение получено</small><span id="achToastName"></span></span></div>
 
 <div id="orientationNotice">
  <div class="panel">
@@ -173,9 +288,37 @@ body{
 <div id="overlay"><div class="panel">
  <div class="hero">🐧</div><div class="eyebrow">ЛЕДЯНОЕ ПРИКЛЮЧЕНИЕ</div>
  <h1 id="panelTitle">Frosty Slide</h1>
- <p id="panelText">Помоги пингвину собрать трёх птенцов. Рассчитывай скольжение, обходи айсберги, собирай рыбу для энергии и перепрыгивай трещины!</p>
- <button class="action" id="startBtn">НАЧАТЬ ИГРУ</button>
+ <p id="panelText">Исследуй большую ледяную территорию: камера следует за пингвином, а по краям карты его ждут безопасные ледяные стены. Собирай птенцов, рыбу и обходи препятствия!</p>
+ <div id="panelCoins"></div>
+ <div id="menuButtons">
+  <button class="action" id="startBtn">НАЧАТЬ ИГРУ</button>
+  <button class="action secondary" id="shopBtn">🛒 МАГАЗИН <span class="badge" id="shopBadge" style="display:none">0</span></button>
+  <button class="action secondary" id="achBtn">🏆 ДОСТИЖЕНИЯ <span class="badge" id="achBadge" style="display:none">0</span></button>
+  <button class="action ghost pause-secondary" id="toMenuBtn">✕ В ГЛАВНОЕ МЕНЮ</button>
+ </div>
  <p class="controls-note">WASD / стрелки или зажми и потяни мышь/палец · Пробел — прыжок · Двойной клик — тормоз</p>
+</div></div>
+
+<div id="shopOverlay"><div class="panel shop-panel">
+ <div class="shop-head">
+  <h2>🛒 Магазин</h2>
+  <div class="shop-coins"><span class="coin">★</span><span id="shopCoins">0</span></div>
+ </div>
+ <div class="shop-tabs">
+  <button class="shop-tab active" data-tab="skins">Скины</button>
+  <button class="shop-tab" data-tab="upgrades">Улучшения</button>
+ </div>
+ <div id="shopBody"></div>
+ <button class="shop-close" id="shopClose">ЗАКРЫТЬ</button>
+</div></div>
+
+<div id="achOverlay"><div class="panel ach-panel">
+ <div class="shop-head">
+  <h2>🏆 Достижения</h2>
+  <div class="shop-coins"><span class="coin">★</span><span id="achCoins">0</span></div>
+ </div>
+ <div id="achBody" class="ach-list"></div>
+ <button class="shop-close" id="achClose">ЗАКРЫТЬ</button>
 </div></div>
 
 <script>
@@ -184,10 +327,118 @@ body{
 const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const imgs={};
-['penguin','chick','iceberg','crack','fish'].forEach(name=>{const im=new Image();im.src=`assets/${name}.png`;imgs[name]=im;});
+['penguin','chick','iceberg','crack','fish','seal','bear'].forEach(name=>{
+ const im=new Image();
+ im.src=`assets/${name}.png`;
+ imgs[name]=im;
+});
 
 let W=0,H=0,dpr=1,last=0,elapsed=0,toastTimer=0;
-let U = 1; // Базовый коэффициент масштабирования
+let U = 1;
+const WORLD = { w: 2600, h: 1800, wall: 72 };
+const camera = { x: 0, y: 0 };
+
+const CHICKS_ON_MAP = 2;
+const MAX_LIVES = 3;
+const SEAL_HOLES = 3;
+const BEAR_COUNT = 2;
+const BASE_TIME = 60;
+const BASE_BRAKE_COST = 35;
+
+// ---------- Константы и сохранение ----------
+const SAVE_KEY = 'frostySlideSave_v1';
+
+const SKINS = [
+  {id:'classic', name:'Классический', price:0,   body:'#182f40', belly:'#ffffff', beak:'#ffad43'},
+  {id:'frost',   name:'Морозный',     price:100, body:'#3d6b8a', belly:'#eaf7ff', beak:'#ffd15c'},
+  {id:'ember',   name:'Огненный',     price:250, body:'#5a2d2d', belly:'#ffe1c4', beak:'#ff7a2e'},
+  {id:'mint',    name:'Мятный',       price:250, body:'#1f6b5c', belly:'#e6fff6', beak:'#ffcf5c'},
+  {id:'royal',   name:'Королевский',  price:500, body:'#3b2a6b', belly:'#f3ecff', beak:'#ffd15c'}
+];
+const UPGRADES = [
+  {id:'lives',   name:'Больше жизней',  desc:'+1 жизнь',          prices:[50,200,500]},
+  {id:'time',    name:'Дольше таймер',  desc:'+10 секунд',        prices:[50,200,500]},
+  {id:'brake',   name:'Дешёвый тормоз', desc:'−6 к цене тормоза', prices:[50,200,500]}
+];
+const MAX_UPGRADE_LEVEL = 4;
+
+const skinImgs = {};
+SKINS.forEach(sk=>{
+  const im = new Image();
+  im.src = `assets/skin_${sk.id}.png`;
+  skinImgs[sk.id] = im;
+});
+function skinSpriteReady(id){
+  const im = skinImgs[id];
+  return !!(im && im.complete && im.naturalWidth);
+}
+
+// ---------- Достижения ----------
+const ACHIEVEMENTS = [
+  {id:'first_chick', name:'Первое спасение', desc:'Спаси первого птенца', reward:10, icon:'🐣'},
+  {id:'chicks_5',    name:'Заботливый', desc:'Спаси 5 птенцов за один заезд', reward:25, icon:'🐥'},
+  {id:'chicks_10',   name:'Герой Антарктиды', desc:'Спаси 10 птенцов за один заезд', reward:50, icon:'🏅'},
+  {id:'chicks_20',   name:'Легенда льдов', desc:'Спаси 20 птенцов за один заезд', reward:100, icon:'👑'},
+  {id:'fish_3',      name:'Рыболов', desc:'Собери 3 рыбки за заезд', reward:15, icon:'🐟'},
+  {id:'fish_10',     name:'Мастер рыбалки', desc:'Собери 10 рыбок за заезд', reward:60, icon:'🎣'},
+  {id:'no_damage_20',name:'Неуязвимый', desc:'Продержись 20 секунд без урона', reward:20, icon:'🛡️'},
+  {id:'no_damage_end',name:'Цел и невредим', desc:'Заверши заезд, не получив урона', reward:45, icon:'💎'},
+  {id:'survive',     name:'Выживший', desc:'Доживи до конца таймера', reward:20, icon:'⏱️'},
+  {id:'coins_earned',name:'Золотая жила', desc:'Заработай 100 монет за заезд', reward:30, icon:'💰'},
+  {id:'buy_skin',    name:'Модник', desc:'Купи любой скин', reward:15, icon:'🎨'},
+  {id:'buy_all_skins',name:'Коллекционер', desc:'Купи все скины', reward:80, icon:'🧥'},
+  {id:'upgrade_3',   name:'Прокачка', desc:'Улучши любое улучшение до 3 уровня', reward:35, icon:'⬆️'},
+  {id:'jump_10',     name:'Попрыгун', desc:'Сделай 10 прыжков за заезд', reward:15, icon:'🦘'},
+  {id:'brake_5',     name:'Мастер опасных моментов', desc:'Используй тормоз 5 раз за заезд', reward:15, icon:'🛑'},
+  {id:'die_fast',    name:'Быстрая смерть', desc:'Погибни за первые 5 секунд заезда', reward:5, icon:'💀'},
+  {id:'only_animals',name:'Звериная месть', desc:'Получи весь урон только от тюленей и медведей (минимум 2 удара)', reward:10, icon:'🐻‍❄️'},
+  {id:'never_move',  name:'Ледяная статуя', desc:'Заверши заезд, почти не двигаясь (менее 150 пикселей пути)', reward:5, icon:'🧊'}
+];
+
+function defaultSave(){
+ const ach = {};
+ ACHIEVEMENTS.forEach(a=>{ ach[a.id] = {done:false, claimed:false}; });
+ return { coins:0, skins:['classic'], equipped:'classic', upgrades:{lives:1,time:1,brake:1}, ach };
+}
+function loadSave(){
+ try{
+  const raw = localStorage.getItem(SAVE_KEY);
+  const d = defaultSave();
+  if(!raw) return d;
+  const s = JSON.parse(raw);
+  const ach = d.ach;
+  if(s.ach && typeof s.ach === 'object'){
+   for(const a of ACHIEVEMENTS){
+    if(s.ach[a.id]) ach[a.id] = { done: !!s.ach[a.id].done, claimed: !!s.ach[a.id].claimed };
+   }
+  }
+  return {
+   coins: Math.max(0, Number(s.coins)||0),
+   skins: Array.isArray(s.skins)&&s.skins.length ? s.skins.filter(id=>SKINS.some(k=>k.id===id)) : d.skins,
+   equipped: SKINS.some(k=>k.id===s.equipped) ? s.equipped : 'classic',
+   upgrades: {
+    lives: clampLvl(Number(s.upgrades&&s.upgrades.lives)||1),
+    time:  clampLvl(Number(s.upgrades&&s.upgrades.time)||1),
+    brake: clampLvl(Number(s.upgrades&&s.upgrades.brake)||1)
+   },
+   ach
+  };
+ }catch(e){ return defaultSave(); }
+}
+function clampLvl(v){ return Math.max(1, Math.min(MAX_UPGRADE_LEVEL, Math.floor(v))); }
+let save = loadSave();
+function persist(){
+ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+
+function maxLives(){ return MAX_LIVES + (save.upgrades.lives - 1); }
+function levelTime(){ return BASE_TIME + (save.upgrades.time - 1) * 10; }
+function brakeCost(){ return Math.max(12, BASE_BRAKE_COST - (save.upgrades.brake - 1) * 6); }
+function skinById(id){ return SKINS.find(s=>s.id===id) || SKINS[0]; }
+
+// ---------- Утилиты ----------
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const now=()=>performance.now();
 
 function viewSize(){
   const vv = window.visualViewport;
@@ -195,19 +446,19 @@ function viewSize(){
   return { w: document.documentElement.clientWidth || innerWidth,
            h: document.documentElement.clientHeight || innerHeight };
 }
-
 function computeScale(){
   const minSide = Math.min(W, H);
-  // 700 — эталон. На телефоне (360px) U будет ~0.51, на ПК (1080px) U будет 1.0
   U = clamp(minSide / 700, 0.45, 1.0);
 }
 
-const state={mode:'menu',time:60,lives:3,collected:0,total:3,energy:100,lastEnergyUseTime:0,wind:0,windTime:0,nextWindIn:8,shake:0,flash:0};
+const state={
+ mode:'menu',time:BASE_TIME,lives:MAX_LIVES,collected:0,energy:100,
+ lastEnergyUseTime:0,lastDamageTime:0,wind:0,windTime:0,nextWindIn:8,
+ shake:0,flash:0,sessionCoins:0,noDamageGiven:false,
+ run:{ jumps:0, brakes:0, fish:0, damageTaken:0, damageFromAnimals:0, damageFromOther:0, damageTimeSum:0, distance:0, runStart:0 }
+};
 const player={x:0,y:0,vx:0,vy:0,r:19,jumpUntil:0,hitUntil:0,angle:0};
-let rocks=[],cracks=[],chicks=[],fishes=[],particles=[],snow=[],windBursts=[];
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const now=()=>performance.now();
-
+let rocks=[],cracks=[],chicks=[],fishes=[],particles=[],snow=[],sealHoles=[],bears=[];
 let pointer = null;
 let currentPointerPos = null;
 
@@ -223,8 +474,7 @@ function checkOrientation(){
 
 function resize(){
  const v = viewSize();
- W = v.w;
- H = v.h;
+ W = v.w; H = v.h;
  dpr = Math.min(devicePixelRatio || 1, 2);
  canvas.width = Math.round(W * dpr);
  canvas.height = Math.round(H * dpr);
@@ -238,37 +488,156 @@ function resize(){
 
 function safePoint(radius, placed){
  for(let n=0;n<250;n++){
-  const x=rand(55, W-55), y=rand(115, H-105);
+  const x=rand(WORLD.wall+85, WORLD.w-WORLD.wall-85), y=rand(WORLD.wall+85, WORLD.h-WORLD.wall-85);
   if(Math.hypot(x-player.x,y-player.y) < Math.max(120, Math.min(W,H)*.22)) continue;
   if(placed.every(o => Math.hypot(x-o.x, y-o.y) > (radius+(o.r||o.radius||25))*U + 55*U)) return {x,y};
  }
- return {x:rand(60,W-60), y:rand(130,H-120)};
+ return {x:rand(WORLD.wall+85,WORLD.w-WORLD.wall-85), y:rand(WORLD.wall+85,WORLD.h-WORLD.wall-85)};
+}
+
+function spawnChick(){
+ const placed = [...rocks, ...cracks.map(c=>({x:c.x,y:c.y,r:70})), ...chicks, ...fishes,
+                 ...sealHoles.map(h=>({x:h.x,y:h.y,r:60})), ...bears.map(b=>({x:b.x,y:b.y,r:90}))];
+ const p = safePoint(15, placed);
+ const c = {...p, r:17, bob:rand(0,6), got:false, spawnTime: now()};
+ chicks.push(c);
+ return c;
 }
 
 function init(){
- player.x=W*.5; player.y=H*.55; player.vx=player.vy=0; player.jumpUntil=0; player.hitUntil=0;
- player.r = 19; 
- rocks=[];cracks=[];chicks=[];fishes=[];particles=[];windBursts=[];
+ player.x=WORLD.w*.5; player.y=WORLD.h*.5; player.vx=player.vy=0; player.jumpUntil=0; player.hitUntil=0;
+ player.r = 19;
+ rocks=[];cracks=[];chicks=[];fishes=[];particles=[];sealHoles=[];bears=[];
  const placed=[];
  for(let i=0;i<6;i++){const p=safePoint(rand(25,35),placed);const o={...p, r:rand(27,38), phase:rand(0,6)};rocks.push(o);placed.push(o);}
  for(let i=0;i<2;i++){const p=safePoint(60,placed);const c={...p, len:rand(125,175), angle:rand(-Math.PI,Math.PI), w:22};cracks.push(c);placed.push({...p,r:70});}
- for(let i=0;i<state.total;i++){const p=safePoint(15,placed);const c={...p, r:17, bob:rand(0,6), got:false};chicks.push(c);placed.push(c);}
+
+ for(let i=0;i<SEAL_HOLES;i++){
+  const p=safePoint(55,placed);
+  sealHoles.push({ x:p.x, y:p.y, r:52, state:'hidden', timer: rand(1.5,4.5), upTime:0, bob:rand(0,6) });
+  placed.push({...p, r:60});
+ }
+
+ for(let i=0;i<BEAR_COUNT;i++){
+  const p=safePoint(70,placed);
+  const zoneR = 300 * U * 1.15;
+  bears.push({
+   x:p.x, y:p.y, homeX:p.x, homeY:p.y,
+   zoneR, r:34,
+   speedPatrol: 48*U, speedChase: 92*U,
+   dir: rand(0,Math.PI*2), dirTimer: rand(1.2,2.5),
+   chasing:false, angle:0, stepPhase:0
+  });
+  placed.push({...p, r:90});
+ }
+
+ for(let i=0;i<CHICKS_ON_MAP;i++) spawnChick();
  for(let i=0;i<3;i++){const p=safePoint(14,placed);const f={...p, r:14, bob:rand(0,6), got:false};fishes.push(f);placed.push(f);}
- for(let i=0;i<75;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:rand(.5,2),s:rand(8,25),a:rand(.15,.5)});
- state.time=60;state.lives=3;state.collected=0;state.energy=100;state.lastEnergyUseTime=now();state.wind=0;state.windTime=0;state.nextWindIn=rand(8,12);state.shake=0;state.flash=0;elapsed=0;
+ for(let i=0;i<190;i++)snow.push({x:Math.random()*WORLD.w,y:Math.random()*WORLD.h,r:rand(.5,2),s:rand(8,25),a:rand(.15,.5)});
+ updateCamera(true);
+
+ state.time=levelTime();state.lives=maxLives();state.collected=0;state.energy=100;
+ state.lastEnergyUseTime=now();state.lastDamageTime=now();state.wind=0;state.windTime=0;state.nextWindIn=rand(8,12);
+ state.shake=0;state.flash=0;state.sessionCoins=0;state.noDamageGiven=false;elapsed=0;
+ state.run={ jumps:0, brakes:0, fish:0, damageTaken:0, damageFromAnimals:0, damageFromOther:0, damageTimeSum:0, distance:0, runStart:now() };
  updateUI();
 }
 
+function updateCamera(snap=false){
+ const targetX = clamp(player.x - W/2, 0, Math.max(0, WORLD.w-W));
+ const targetY = clamp(player.y - H/2, 0, Math.max(0, WORLD.h-H));
+ if(snap){ camera.x=targetX; camera.y=targetY; return; }
+ const follow = 1 - Math.pow(0.001, 1/60);
+ camera.x += (targetX-camera.x)*follow;
+ camera.y += (targetY-camera.y)*follow;
+}
+function screenToWorld(x,y){ return {x:x+camera.x, y:y+camera.y}; }
 function showToast(text){$('toast').textContent=text;$('toast').classList.add('show');toastTimer=1.5;}
 
 function updateUI(){
  $('timer').textContent=Math.ceil(state.time);
- $('chicks').textContent=`${state.collected} / ${state.total}`;
- $('hearts').textContent=Array.from({length:3},(_,i)=>i<state.lives?'♥':'♡').join(' ');
+ $('chicks').textContent=state.collected;
+ $('hearts').textContent=Array.from({length:maxLives()},(_,i)=>i<state.lives?'♥':'♡').join(' ');
  $('energy').style.width=state.energy+'%';
- $('brakeBtn').disabled=state.energy<35;
+ $('brakeBtn').disabled=state.energy<brakeCost();
+ $('coinsInGame').textContent=save.coins;
+ $('menuCoinValue').textContent=save.coins;
+ updateBadges();
 }
 
+// ---------- Достижения: логика ----------
+let achToastQueue = [];
+let achToastBusy = false;
+
+function showAchToast(ach){
+ achToastQueue.push(ach);
+ if(achToastBusy) return;
+ achToastBusy = true;
+ const el = $('achToast');
+ const next = ()=>{
+  if(!achToastQueue.length){ achToastBusy=false; el.classList.remove('show'); return; }
+  const a = achToastQueue.shift();
+  $('achToastName').textContent = a.name;
+  el.classList.add('show');
+  setTimeout(()=>{
+   el.classList.remove('show');
+   setTimeout(next, 300);
+  }, 2200);
+ };
+ next();
+}
+
+function unlockAchievement(id){
+ const a = ACHIEVEMENTS.find(x=>x.id===id);
+ if(!a) return;
+ if(!save.ach[id]) save.ach[id] = {done:false, claimed:false};
+ if(save.ach[id].done) return;
+ save.ach[id].done = true;
+ persist();
+ showAchToast(a);
+ updateBadges();
+}
+
+function unclaimedAchCount(){
+ let n = 0;
+ for(const a of ACHIEVEMENTS){
+  const st = save.ach[a.id];
+  if(st && st.done && !st.claimed) n++;
+ }
+ return n;
+}
+function updateBadges(){
+ const n = unclaimedAchCount();
+ const ab = $('achBadge');
+ ab.style.display = n>0 ? 'inline-grid' : 'none';
+ ab.textContent = n;
+}
+
+function checkRunAchievements(){
+ if(state.mode!=='playing') return;
+ const r = state.run;
+ if(state.collected>=1) unlockAchievement('first_chick');
+ if(state.collected>=5) unlockAchievement('chicks_5');
+ if(state.collected>=10) unlockAchievement('chicks_10');
+ if(state.collected>=20) unlockAchievement('chicks_20');
+ if(r.fish>=3) unlockAchievement('fish_3');
+ if(r.fish>=10) unlockAchievement('fish_10');
+ if(now()-state.lastDamageTime>=20000) unlockAchievement('no_damage_20');
+ if(state.sessionCoins>=100) unlockAchievement('coins_earned');
+ if(r.jumps>=10) unlockAchievement('jump_10');
+ if(r.brakes>=5) unlockAchievement('brake_5');
+}
+
+function checkEndAchievements(won){
+ const r = state.run;
+ if(won) unlockAchievement('survive');
+ if(r.damageTaken===0) unlockAchievement('no_damage_end');
+ if(r.damageTaken>=2 && r.damageFromAnimals===r.damageTaken) unlockAchievement('only_animals');
+ if(!won && (now() - r.runStart) <= 5000) unlockAchievement('die_fast');
+ if(r.distance < 150*U) unlockAchievement('never_move');
+}
+
+// ---------- Игра ----------
 function begin(){
  const el = document.documentElement;
  const rf = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
@@ -282,118 +651,252 @@ function begin(){
    state.mode='playing';
    $('overlay').style.display='none';
    $('orientationNotice').style.display='none';
+   $('shopOverlay').style.display='none';
+   $('achOverlay').style.display='none';
    $('topbar').style.display='flex';
    $('bottomUI').style.display='flex';
    $('energyWrap').style.display='block';
-   showToast('Собери всех птенцов!');
+   $('menuCoinBox').style.display='none';
+   showToast('Собери как можно больше птенцов!');
  }, 30);
 }
 
 function finish(won,reason){
- if(state.mode!=='playing')return;state.mode=won?'won':'lost';
- $('panelTitle').textContent=won?'Уровень пройден!':'Попробуй ещё раз';
- $('panelText').textContent=won?`Все птенцы спасены! Осталось ${Math.ceil(state.time)} секунд. Отличное скольжение!`:reason;
- $('startBtn').textContent=won?'ИГРАТЬ ЕЩЁ':'ПОВТОРИТЬ';
+ if(state.mode!=='playing')return;
+ state.mode=won?'won':'lost';
+
+ if(now() - state.lastDamageTime >= 20000 && !state.noDamageGiven){
+  state.noDamageGiven=true;
+  save.coins += 10; state.sessionCoins += 10; persist();
+ }
+
+ checkEndAchievements(won);
+
+ $('panelTitle').textContent=won?'Отличный заплыв!':'Попробуй ещё раз';
+ $('panelText').textContent=won
+  ? `Собрано птенцов: ${state.collected}. Осталось ${Math.ceil(state.time)} секунд.`
+  : reason;
+
+ $('panelCoins').style.display='block';
+ $('panelCoins').textContent = state.sessionCoins>0
+  ? `+${state.sessionCoins} ★ за заезд`
+  : `0 ★ за заезд`;
+ $('startBtn').textContent='ИГРАТЬ ЕЩЁ';
  $('overlay').style.display='grid';
+ updateUI();
+ updateMenuCoins();
 }
 
 function addBurst(x,y,color,count=12){
  for(let i=0;i<count;i++){const a=rand(0,Math.PI*2),s=rand(1,5)*U;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,.8),max:.8,r:rand(1.5,3.5)*U,color});}
+}
+function addStarBurst(x,y,count=22){
+ for(let i=0;i<count;i++){
+  const a=rand(0,Math.PI*2), s=rand(2,7)*U;
+  particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.45,1.0),max:1.0,r:rand(2.5,5.5)*U,
+   color: i%3===0?'#fff8c4':(i%3===1?'#ffd34d':'#ff9d24'), star:true, rot:rand(0,Math.PI*2), rotSpeed:rand(-6,6)});
+ }
+ particles.push({x,y,ring:true,life:.5,max:.5,r:8*U,grow:110*U,color:'#ffe27a'});
 }
 
 function impulse(dx,dy){
  if(state.mode!=='playing')return;
  const speed = Math.hypot(player.vx, player.vy);
  if(speed > 0.6) return;
- 
  const d=Math.hypot(dx,dy); if(d<12) return;
  const power = clamp(d * 0.06, 3, 9);
  const nx=dx/d, ny=dy/d;
- const maxV = 15 * U; 
+ const maxV = 15 * U;
  player.vx = clamp(player.vx + nx*power, -maxV, maxV);
  player.vy = clamp(player.vy + ny*power, -maxV, maxV);
  player.angle = Math.atan2(player.vy, player.vx);
  addBurst(player.x, player.y, '#ffffff', 5);
 }
-
 function brake(){
- if(state.mode!=='playing'||state.energy<35)return;
- state.energy-=35;
+ const cost = brakeCost();
+ if(state.mode!=='playing'||state.energy<cost)return;
+ state.energy-=cost;
  state.lastEnergyUseTime=now();
  player.vx*=.12; player.vy*=.12;
+ state.run.brakes++;
  addBurst(player.x, player.y, '#ffd36d', 18); showToast('Экстренное торможение!');
+ checkRunAchievements();
  updateUI();
 }
-
 function jump(){
  if(state.mode!=='playing'||now()<player.jumpUntil)return;
- player.jumpUntil=now()+780; addBurst(player.x, player.y, '#dffaff', 10); showToast('Прыжок!');
+ player.jumpUntil=now()+780;
+ state.run.jumps++;
+ addBurst(player.x, player.y, '#dffaff', 10); showToast('Прыжок!');
+ checkRunAchievements();
 }
-
 function pointSegmentDistance(px,py,x1,y1,x2,y2){
  const dx=x2-x1,dy=y2-y1,t=clamp(((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1),0,1);
  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
 }
-
-function damage(reason,ox,oy){
+function damage(reason,ox,oy,fromAnimal=false){
  if(now()<player.hitUntil||state.mode!=='playing')return;
- state.lives--; player.hitUntil=now()+1250; state.shake=.35; state.flash=.22;
+ state.lives--; player.hitUntil=now()+1250; state.lastDamageTime=now(); state.shake=.35; state.flash=.22;
  const a=Math.atan2(player.y-oy, player.x-ox);
  player.vx=Math.cos(a)*8*U; player.vy=Math.sin(a)*8*U;
+ state.run.damageTaken++;
+ if(fromAnimal) state.run.damageFromAnimals++; else state.run.damageFromOther++;
  addBurst(player.x,player.y,'#8edcf5',22); showToast(reason); updateUI();
  if(state.lives<=0)finish(false,'Все жизни закончились. Попробуй ещё раз!');
 }
 
+function nearestChick(){
+ let best=null, bestD=Infinity;
+ for(const c of chicks){
+  if(c.got) continue;
+  const d=Math.hypot(c.x-player.x, c.y-player.y);
+  if(d<bestD){bestD=d; best=c;}
+ }
+ return best;
+}
+
+function updateSeals(dt){
+ for(const h of sealHoles){
+  if(h.state==='hidden'){
+   h.timer-=dt;
+   if(h.timer<=0){ h.state='emerging'; h.upTime=0; }
+  } else if(h.state==='emerging'){
+   h.upTime+=dt;
+   if(h.upTime>=0.35){ h.state='up'; h.upTime=0; }
+  } else if(h.state==='up'){
+   h.upTime+=dt;
+   const d=Math.hypot(player.x-h.x, player.y-h.y);
+   const hitR = (player.r*U) + (h.r*U*0.55);
+   if(d < hitR && now()>=player.jumpUntil) damage('Тюлень утащил пингвина!', h.x, h.y, true);
+   if(h.upTime>=1.15){ h.state='diving'; h.upTime=0; }
+  } else if(h.state==='diving'){
+   h.upTime+=dt;
+   if(h.upTime>=0.35){ h.state='hidden'; h.timer=rand(1.8,4.8); h.upTime=0; }
+  }
+ }
+}
+
+function updateBears(dt){
+ for(const b of bears){
+  const dToPlayer = Math.hypot(player.x-b.x, player.y-b.y);
+  b.chasing = dToPlayer < b.zoneR;
+  if(b.chasing){
+   const ang = Math.atan2(player.y-b.y, player.x-b.x);
+   b.angle = ang;
+   b.x += Math.cos(ang) * b.speedChase * dt;
+   b.y += Math.sin(ang) * b.speedChase * dt;
+  } else {
+   b.dirTimer -= dt;
+   if(b.dirTimer<=0){ b.dir = rand(0,Math.PI*2); b.dirTimer = rand(1.2,2.8); }
+   let nx = b.x + Math.cos(b.dir)*b.speedPatrol*dt;
+   let ny = b.y + Math.sin(b.dir)*b.speedPatrol*dt;
+   if(Math.hypot(nx-b.homeX, ny-b.homeY) > 260*U){
+    b.dir = Math.atan2(b.homeY-b.y, b.homeX-b.x);
+    nx = b.x + Math.cos(b.dir)*b.speedPatrol*dt;
+    ny = b.y + Math.sin(b.dir)*b.speedPatrol*dt;
+   }
+   b.angle = b.dir;
+   b.x = nx; b.y = ny;
+  }
+  b.x = clamp(b.x, WORLD.wall+40*U, WORLD.w-WORLD.wall-40*U);
+  b.y = clamp(b.y, WORLD.wall+40*U, WORLD.h-WORLD.wall-40*U);
+  b.stepPhase += dt * (b.chasing ? 10 : 6);
+  if(dToPlayer < (player.r*U + b.r*U) && now()>=player.jumpUntil) damage('Полярный медведь задел пингвина!', b.x, b.y, true);
+ }
+}
+
 function update(dt){
  if(state.mode!=='playing')return;
- state.time-=dt; if(state.time<=0){state.time=0;updateUI();finish(false,'Время вышло! Попробуй пройти маршрут быстрее.');return;}
+ state.time-=dt;
+ if(state.time<=0){state.time=0;updateUI();finish(false,'Время вышло! Попробуй собрать больше птенцов в следующий раз.');return;}
  elapsed+=dt;
+
+ if(now() - state.lastDamageTime >= 20000 && !state.noDamageGiven){
+  state.noDamageGiven=true;
+  save.coins += 10; state.sessionCoins += 10; persist();
+  showToast('+10 монет за 20 секунд без урона!');
+  unlockAchievement('no_damage_20');
+ }
 
  if(now() - state.lastEnergyUseTime > 10000 && state.energy < 100){
   state.energy = Math.min(100, state.energy + dt * 15);
  }
-
  if(state.windTime<=0){
   state.nextWindIn-=dt;
   if(state.nextWindIn<=0){state.wind=rand(-1,1);state.windTime=rand(1.4,2.4);state.nextWindIn=rand(8,12);showToast('Порыв ветра!');}
  }
  if(state.windTime>0){state.windTime-=dt; player.vx += state.wind * 10 * U * dt;}
- 
+
+ const px0=player.x, py0=player.y;
  player.x+=player.vx; player.y+=player.vy;
+ state.run.distance += Math.hypot(player.x-px0, player.y-py0);
  const friction=Math.pow(.978,dt*60); player.vx*=friction; player.vy*=friction;
  if(Math.abs(player.vx)<.035)player.vx=0; if(Math.abs(player.vy)<.035)player.vy=0;
  if(Math.hypot(player.vx,player.vy)>.1)player.angle=Math.atan2(player.vy,player.vx);
- 
+
  const pr = player.r * U;
- if(player.x<pr){player.x=pr; player.vx=Math.abs(player.vx)*.65;}
- if(player.x>W-pr){player.x=W-pr; player.vx=-Math.abs(player.vx)*.65;}
- if(player.y<pr+65*U){player.y=pr+65*U; player.vy=Math.abs(player.vy)*.65;}
- if(player.y>H-pr-22*U){player.y=H-pr-22*U; player.vy=-Math.abs(player.vy)*.65;}
- 
+ const left = WORLD.wall + pr, right = WORLD.w - WORLD.wall - pr;
+ const top = WORLD.wall + pr, bottom = WORLD.h - WORLD.wall - pr;
+ if(player.x<left){player.x=left; player.vx=Math.abs(player.vx)*.65;}
+ if(player.x>right){player.x=right; player.vx=-Math.abs(player.vx)*.65;}
+ if(player.y<top){player.y=top; player.vy=Math.abs(player.vy)*.65;}
+ if(player.y>bottom){player.y=bottom; player.vy=-Math.abs(player.vy)*.65;}
+ updateCamera();
+
  const airborne=now()<player.jumpUntil;
  if(!airborne){
   for(const o of rocks){
    const d=Math.hypot(player.x-o.x,player.y-o.y);
-   if(d < pr + o.r*U - 2) damage('Столкновение с айсбергом!',o.x,o.y);
+   if(d < pr + o.r*U - 2) damage('Столкновение с айсбергом!',o.x,o.y,false);
   }
   for(const c of cracks){
    const x1=c.x-Math.cos(c.angle)*c.len*U/2, y1=c.y-Math.sin(c.angle)*c.len*U/2;
    const x2=c.x+Math.cos(c.angle)*c.len*U/2, y2=c.y+Math.sin(c.angle)*c.len*U/2;
    if(pointSegmentDistance(player.x,player.y,x1,y1,x2,y2) < c.w*U/2 + pr*.45){
-    finish(false,'Пингвин провалился в трещину! В следующий раз нажми «Прыжок» перед ней.');return;
+    state.lives = 0;
+    state.run.damageTaken += 1;
+    state.run.damageFromOther += 1;
+    finish(false,'Пингвин провалился в трещину! В следующий раз нажми «Прыжок» перед ней.');
+    return;
    }
   }
  }
- for(const c of chicks){if(!c.got && Math.hypot(player.x-c.x,player.y-c.y) < pr + c.r*U + 5*U){
-  c.got=true; state.collected++; addBurst(c.x,c.y,'#ffdf7b',18); showToast('Птенец спасён!'); updateUI();
-  if(state.collected===state.total){finish(true); return;}
- }}
- for(const f of fishes){if(!f.got && Math.hypot(player.x-f.x,player.y-f.y) < pr + f.r*U + 5*U){
-  f.got=true; state.energy=100; addBurst(f.x,f.y,'#ffb03b',18); showToast('Энергия восстановлена!'); updateUI();
- }}
- for(const p of particles){p.x+=p.vx; p.y+=p.vy; p.vx*=.97; p.vy*=.97; p.life-=dt;}
+ updateSeals(dt);
+ updateBears(dt);
+
+ for(let i=chicks.length-1;i>=0;i--){
+  const c=chicks[i];
+  if(c.got) continue;
+  if(Math.hypot(player.x-c.x,player.y-c.y) < pr + c.r*U + 5*U){
+   c.got=true; state.collected++;
+   save.coins += 5; state.sessionCoins += 5; persist();
+   addStarBurst(c.x, c.y, 24);
+   chicks.splice(i,1);
+   spawnChick();
+   showToast('Птенец спасён! +5 монет');
+   checkRunAchievements();
+   updateUI();
+  }
+ }
+ for(const f of fishes){
+  if(f.got) continue;
+  if(Math.hypot(player.x-f.x,player.y-f.y) < pr + f.r*U + 5*U){
+   f.got=true; state.energy=100; state.run.fish++;
+   const healed = state.lives < maxLives();
+   state.lives = Math.min(maxLives(), state.lives + 1);
+   addBurst(f.x,f.y,'#ffb03b',18);
+   showToast(healed ? 'Энергия и жизнь восстановлены!' : 'Энергия восстановлена!');
+   checkRunAchievements();
+   updateUI();
+  }
+ }
+ for(const p of particles){
+  if(p.ring){ p.life-=dt; p.r+=p.grow*dt; continue; }
+  p.x+=p.vx; p.y+=p.vy; p.vx*=.97; p.vy*=.97; p.life-=dt;
+  if(p.star) p.rot += p.rotSpeed*dt;
+ }
  particles=particles.filter(p=>p.life>0);
- for(const s of snow){s.y+=s.s*dt; if(s.y>H){s.y=-5;s.x=Math.random()*W;} s.x+=Math.sin(elapsed+s.y*.01)*.12;}
+ for(const s of snow){s.y+=s.s*dt; if(s.y>WORLD.h){s.y=-5;s.x=Math.random()*WORLD.w;} s.x+=Math.sin(elapsed+s.y*.01)*.12;}
  if(state.shake>0)state.shake=Math.max(0,state.shake-dt);
  if(state.flash>0)state.flash=Math.max(0,state.flash-dt);
  if(toastTimer>0){toastTimer-=dt; if(toastTimer<=0)$('toast').classList.remove('show');}
@@ -436,25 +939,88 @@ function drawAimArrow(x, y) {
  }
 }
 
+function drawChickPointer(){
+ const target = nearestChick();
+ if(!target) return;
+ const sx = target.x - camera.x;
+ const sy = target.y - camera.y;
+ const cx = W/2, cy = H/2;
+ const margin = 46 * Math.max(U, 0.7);
+ const onScreen = sx > margin && sx < W-margin && sy > margin && sy < H-margin;
+
+ if(onScreen){
+  const bob = Math.sin(elapsed*5)*3*U;
+  const ax = sx, ay = sy - (28*U) + bob;
+  ctx.save();
+  ctx.translate(ax, ay);
+  ctx.fillStyle = '#ffb52e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2*U;
+  ctx.shadowColor = 'rgba(255,150,30,.65)'; ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(0, 10*U); ctx.lineTo(-8*U, -6*U); ctx.lineTo(0, -1*U); ctx.lineTo(8*U, -6*U);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  return;
+ }
+
+ const dx = sx - cx, dy = sy - cy;
+ const angle = Math.atan2(dy, dx);
+ const pad = margin + 10*U;
+ const hw = W/2 - pad, hh = H/2 - pad;
+ const cosA = Math.cos(angle), sinA = Math.sin(angle);
+ let t = Infinity;
+ if(cosA!==0) t = Math.min(t, hw/Math.abs(cosA));
+ if(sinA!==0) t = Math.min(t, hh/Math.abs(sinA));
+ const px = cx + cosA*t, py = cy + sinA*t;
+ const dist = Math.hypot(dx, dy)/Math.max(U,0.01);
+ const pulse = 1 + Math.sin(elapsed*6)*0.08;
+
+ ctx.save();
+ ctx.translate(px, py);
+ ctx.globalAlpha = .92;
+ ctx.fillStyle = 'rgba(255,181,46,.22)';
+ ctx.beginPath(); ctx.arc(0,0, 23*U*pulse, 0, Math.PI*2); ctx.fill();
+ ctx.globalAlpha = 1;
+ ctx.rotate(angle);
+ ctx.shadowColor = 'rgba(255,140,20,.7)'; ctx.shadowBlur = 12;
+ const grad = ctx.createLinearGradient(-16*U,0, 16*U,0);
+ grad.addColorStop(0,'#ffd15c'); grad.addColorStop(1,'#ff8a1e');
+ ctx.fillStyle = grad; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4*U;
+ ctx.beginPath();
+ ctx.moveTo(15*U, 0); ctx.lineTo(-10*U, -10*U); ctx.lineTo(-4*U, 0); ctx.lineTo(-10*U, 10*U);
+ ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.restore();
+
+ ctx.save();
+ ctx.font = `900 ${Math.round(11*Math.max(U,0.75))}px Inter, Arial, sans-serif`;
+ ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+ const label = `${Math.round(dist)}м`;
+ const lx = px - cosA*(30*U), ly = py - sinA*(30*U);
+ ctx.fillStyle = 'rgba(9,67,99,.72)';
+ const tw = ctx.measureText(label).width + 10*U;
+ ctx.beginPath();
+ const r = 9*U;
+ ctx.roundRect ? ctx.roundRect(lx-tw/2, ly-9*U, tw, 18*U, r) : ctx.rect(lx-tw/2, ly-9*U, tw, 18*U);
+ ctx.fill();
+ ctx.fillStyle = '#fff'; ctx.fillText(label, lx, ly);
+ ctx.restore();
+}
+
 function drawWindWaves(){
  if(state.windTime<=0||Math.abs(state.wind)<0.05)return;
- const dir=Math.sign(state.wind);
- const strength=clamp(Math.abs(state.wind),0.15,1);
- const span = 180 + strength * 120; 
- const speed = 350 + strength * 200; 
+ const dir=Math.sign(state.wind), strength=clamp(Math.abs(state.wind),0.15,1);
+ const span = 180 + strength * 120, speed = 350 + strength * 200;
  ctx.save(); ctx.lineCap='round';
- const layers = 5; 
+ const layers = 5;
  for(let i=0; i<layers; i++){
-    const spacing = H / layers;
+    const spacing = WORLD.h / layers;
     const baseY = (i * spacing) + (spacing/2) + Math.sin(elapsed*1.2 + i*2)*15;
-    const moveX = (elapsed * speed * dir + i * 250) % (W + span);
-    let startX = dir > 0 ? moveX - span : W - moveX;
+    const moveX = (elapsed * speed * dir + i * 250) % (WORLD.w + span);
+    let startX = dir > 0 ? moveX - span : WORLD.w - moveX;
     let endX = startX + (span * dir);
-    const alpha = 0.12 + (strength * 0.18); 
+    const alpha = 0.12 + (strength * 0.18);
     ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-    ctx.lineWidth = 1.5 + (strength * 1.0); 
-    ctx.shadowColor = 'rgba(200, 230, 255, 0.4)';
-    ctx.shadowBlur = 4;
+    ctx.lineWidth = 1.5 + (strength * 1.0);
+    ctx.shadowColor = 'rgba(200, 230, 255, 0.4)'; ctx.shadowBlur = 4;
     ctx.beginPath();
     const segments = 10;
     for(let s=0; s<=segments; s++){
@@ -462,40 +1028,263 @@ function drawWindWaves(){
         const px = startX + (endX - startX) * t;
         const wave = Math.sin(t * Math.PI * 2 + elapsed * 4 + i) * (2 + strength*3);
         const py = baseY + wave;
-        if(s===0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if(s===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
  }
  ctx.restore();
 }
 
+// Снежная насыпь по периметру арены: неровный внутренний край, объём и тень на лёд.
+function drawSnowBanks(){
+ const w = WORLD.w, h = WORLD.h, B = WORLD.wall;
+
+ // 1) Снежная шапка за пределами игрового мира (чтобы не было видно ровной кромки).
+ ctx.save();
+ ctx.fillStyle = '#eef8fd';
+ ctx.fillRect(-200, -200, w + 400, B + 200);
+ ctx.fillRect(-200, h - B, w + 400, B + 200);
+ ctx.fillRect(-200, -200, B + 200, h + 400);
+ ctx.fillRect(w - B, -200, B + 200, h + 400);
+ ctx.restore();
+
+ // 2) Мягкая тень от снежных насыпей на лёд (внутрь арены).
+ ctx.save();
+ ctx.lineWidth = 46;
+ ctx.strokeStyle = 'rgba(26,96,132,.16)';
+ ctx.strokeRect(B*0.78, B*0.78, w - B*1.56, h - B*1.56);
+ ctx.restore();
+
+ // 3) Тело сугроба по четырём сторонам.
+ const drawSide = (x1,y1,x2,y2, nx,ny, seed)=>{
+  const steps = Math.max(14, Math.round(Math.hypot(x2-x1, y2-y1)/70));
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  for(let i=1;i<=steps;i++){
+   const t=i/steps;
+   const px=x1+(x2-x1)*t, py=y1+(y2-y1)*t;
+   const wobble = Math.sin(t*Math.PI*7 + seed) * 9*U + Math.sin(t*Math.PI*15 + seed*1.7) * 4*U;
+   const depth = 26*U + Math.sin(t*Math.PI*5 + seed*0.6) * 14*U + wobble;
+   ctx.lineTo(px + nx*depth, py + ny*depth);
+  }
+  ctx.lineTo(x2, y2);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(x1 - nx*40, y1 - ny*40, x1 + nx*40, y1 + ny*40);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.55, '#eef8fd');
+  g.addColorStop(1, '#cfe9f6');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.95)';
+  ctx.lineWidth = 3*U;
+  ctx.stroke();
+ };
+
+ drawSide(0, B*0.55, w, B*0.55, 0, 1, 1.3);
+ drawSide(0, h - B*0.55, w, h - B*0.55, 0, -1, 2.7);
+ drawSide(B*0.55, 0, B*0.55, h, 1, 0, 4.1);
+ drawSide(w - B*0.55, 0, w - B*0.55, h, -1, 0, 5.9);
+
+ // 4) Внутренний «гребень» — лёгкая голубая линия у основания сугроба.
+ ctx.save();
+ ctx.lineWidth = 2.5*U;
+ ctx.strokeStyle = 'rgba(92,160,196,.35)';
+ ctx.strokeRect(B*0.9, B*0.9, w - B*1.8, h - B*1.8);
+ ctx.restore();
+
+ // 5) Ледяные глыбы/комья у углов и вдоль стен.
+ const lumps = [
+  [B*1.1, B*1.1, 18, 0.4], [w - B*1.1, B*1.15, 16, 1.2],
+  [B*1.15, h - B*1.1, 20, 2.1], [w - B*1.1, h - B*1.1, 17, 3.0],
+  [w*0.33, B*0.95, 12, 0.9], [w*0.67, h - B*0.95, 13, 2.4],
+  [B*0.95, h*0.35, 11, 1.6], [w - B*0.95, h*0.62, 12, 2.9]
+ ];
+ for(const [lx, ly, lr, rot] of lumps){
+  const R = lr * U;
+  ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot);
+  ctx.fillStyle = '#eaf7fd';
+  ctx.beginPath();
+  ctx.moveTo(-R, R*0.4); ctx.lineTo(-R*0.5, -R*0.8); ctx.lineTo(R*0.3, -R);
+  ctx.lineTo(R, -R*0.2); ctx.lineTo(R*0.6, R*0.7); ctx.lineTo(-R*0.4, R*0.8);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,190,220,.55)'; ctx.lineWidth = 1.6*U; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.beginPath(); ctx.ellipse(-R*0.15, -R*0.35, R*0.45, R*0.25, -0.4, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+ }
+}
+
 function drawPenguin(x,y,size){
  const airborne=now()<player.jumpUntil,blink=now()<player.hitUntil&&Math.floor(now()/100)%2===0;
  if(blink)return;
  const realSize = size * U;
+ const sk = skinById(save.equipped);
  ctx.save(); ctx.translate(x,y);
  if(airborne){ctx.scale(1.18,1.18); ctx.shadowColor='#287ba5'; ctx.shadowBlur=20; ctx.shadowOffsetY=13;}
  ctx.rotate(player.angle+Math.PI/2);
- if(!drawImage('penguin',0,0,realSize*2.5,realSize*2.5)){
-  ctx.fillStyle='#182f40'; ctx.beginPath(); ctx.ellipse(0,0,realSize*.75,realSize,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.ellipse(0,realSize*.2,realSize*.48,realSize*.62,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#ffad43'; ctx.beginPath(); ctx.moveTo(-5*U,-realSize*.5); ctx.lineTo(5*U,-realSize*.5); ctx.lineTo(0,-realSize*.25); ctx.fill();
+
+ const sprite = skinImgs[sk.id];
+ let drew=false;
+ if(sprite && sprite.complete && sprite.naturalWidth){
+  ctx.drawImage(sprite, -realSize*1.25, -realSize*1.25, realSize*2.5, realSize*2.5);
+  drew=true;
+ }
+ if(!drew){
+  const baseName = sk.id==='classic' ? 'penguin' : null;
+  if(baseName && drawImage(baseName,0,0,realSize*2.5,realSize*2.5)){
+   drew=true;
+  }
+ }
+ if(!drew){
+  ctx.fillStyle=sk.body; ctx.beginPath(); ctx.ellipse(0,0,realSize*.75,realSize,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=sk.belly; ctx.beginPath(); ctx.ellipse(0,realSize*.2,realSize*.48,realSize*.62,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=sk.beak; ctx.beginPath(); ctx.moveTo(-5*U,-realSize*.5); ctx.lineTo(5*U,-realSize*.5); ctx.lineTo(0,-realSize*.25); ctx.fill();
  }
  ctx.restore();
  drawAimArrow(x, y);
+}
+
+function drawSealHole(h){
+ const R = h.r * U;
+ ctx.save();
+ ctx.beginPath(); ctx.ellipse(h.x, h.y, R, R*0.72, 0, 0, Math.PI*2);
+ const wg = ctx.createRadialGradient(h.x, h.y, R*0.1, h.x, h.y, R);
+ wg.addColorStop(0, '#0b3550'); wg.addColorStop(0.7, '#124a68'); wg.addColorStop(1, '#1d6d8f');
+ ctx.fillStyle = wg; ctx.fill();
+ ctx.strokeStyle = 'rgba(230,250,255,.85)'; ctx.lineWidth = 3*U; ctx.stroke();
+ ctx.restore();
+
+ let lift = 0;
+ if(h.state==='emerging') lift = clamp(h.upTime/0.35, 0, 1);
+ else if(h.state==='up') lift = 1;
+ else if(h.state==='diving') lift = clamp(1 - h.upTime/0.35, 0, 1);
+
+ if(lift > 0.02){
+  const bob = Math.sin(elapsed*4 + h.bob) * 2 * U;
+  const sealIm = imgs['seal'];
+  if(sealIm && sealIm.complete && sealIm.naturalWidth){
+   const w = R * 1.7;
+   const hgt = R * 1.9 * lift;
+   const centerY = h.y + (R*0.55) - hgt*0.55 + bob;
+   ctx.save();
+   ctx.beginPath();
+   ctx.rect(h.x - R*1.6, h.y - R*4, R*3.2, (R*4) + (R*0.72));
+   ctx.clip();
+   ctx.globalAlpha = clamp(lift*1.4, 0, 1);
+   ctx.drawImage(sealIm, h.x - w/2, centerY - hgt/2, w, hgt);
+   ctx.restore();
+  } else {
+   const bodyH = R * 0.85 * lift, bodyW = R * 0.62;
+   const cy = h.y - bodyH*0.55 + bob;
+   ctx.save();
+   ctx.globalAlpha = .35 * lift; ctx.fillStyle = '#052a3f';
+   ctx.beginPath(); ctx.ellipse(h.x, h.y+R*0.12, bodyW*1.05, R*0.4, 0, 0, Math.PI*2); ctx.fill();
+   ctx.globalAlpha = 1;
+   const bg = ctx.createLinearGradient(h.x-bodyW, cy, h.x+bodyW, cy+bodyH);
+   bg.addColorStop(0,'#8fa6b8'); bg.addColorStop(0.55,'#5b7387'); bg.addColorStop(1,'#3c5265');
+   ctx.fillStyle = bg;
+   ctx.beginPath(); ctx.ellipse(h.x, cy, bodyW, bodyH*0.72, 0, 0, Math.PI*2); ctx.fill();
+   const headR = bodyW * 0.62, hy = cy - bodyH*0.58;
+   ctx.fillStyle = '#6d8497'; ctx.beginPath(); ctx.arc(h.x, hy, headR, 0, Math.PI*2); ctx.fill();
+   ctx.fillStyle = '#a9bccb'; ctx.beginPath(); ctx.ellipse(h.x, hy + headR*0.28, headR*0.78, headR*0.55, 0, 0, Math.PI*2); ctx.fill();
+   ctx.fillStyle = '#12222e';
+   ctx.beginPath(); ctx.arc(h.x - headR*0.36, hy - headR*0.12, headR*0.15, 0, Math.PI*2); ctx.fill();
+   ctx.beginPath(); ctx.arc(h.x + headR*0.36, hy - headR*0.12, headR*0.15, 0, Math.PI*2); ctx.fill();
+   ctx.fillStyle = '#22323f'; ctx.beginPath(); ctx.ellipse(h.x, hy + headR*0.42, headR*0.2, headR*0.14, 0, 0, Math.PI*2); ctx.fill();
+   ctx.strokeStyle = 'rgba(230,245,255,.8)'; ctx.lineWidth = 1.2*U;
+   for(let s=-1;s<=1;s+=2){
+    ctx.beginPath(); ctx.moveTo(h.x + s*headR*0.4, hy + headR*0.4); ctx.lineTo(h.x + s*headR*1.05, hy + headR*0.5); ctx.stroke();
+   }
+   ctx.restore();
+  }
+ }
+}
+
+function drawBear(b){
+ const R = b.r * U, x=b.x, y=b.y;
+ ctx.save();
+ ctx.globalAlpha = .22; ctx.fillStyle='#114c69';
+ ctx.beginPath(); ctx.ellipse(x+4*U, y+10*U, R*0.95, R*0.55, 0, 0, Math.PI*2); ctx.fill();
+ ctx.globalAlpha = 1;
+
+ if(state.mode==='playing'){
+  ctx.globalAlpha = b.chasing ? .3 : .17;
+  ctx.strokeStyle = b.chasing ? '#ff8a5c' : '#ffffff';
+  ctx.lineWidth = 2*U; ctx.setLineDash([10*U, 8*U]);
+  ctx.beginPath(); ctx.arc(x, y, b.zoneR, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+ }
+
+ const bearIm = imgs['bear'];
+ if(bearIm && bearIm.complete && bearIm.naturalWidth){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(b.angle + Math.PI/2);
+  const size = R * 3.6;
+  ctx.drawImage(bearIm, -size/2, -size/2, size, size);
+  ctx.restore();
+  ctx.restore();
+  return;
+ }
+
+ ctx.translate(x,y); ctx.rotate(b.angle);
+ const walk = Math.sin(b.stepPhase)*0.12;
+ ctx.fillStyle = '#e9eef2';
+ for(const [lx, ly] of [[R*0.35, -R*0.45],[R*0.35, R*0.45],[-R*0.35,-R*0.45],[-R*0.35,R*0.45]]){
+  ctx.beginPath(); ctx.ellipse(lx, ly + walk*(ly>0?1:-1), R*0.22, R*0.3, 0, 0, Math.PI*2); ctx.fill();
+ }
+ const bg = ctx.createLinearGradient(-R, -R, R, R);
+ bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.6, '#e8eef3'); bg.addColorStop(1, '#c9d6e0');
+ ctx.fillStyle = bg;
+ ctx.beginPath(); ctx.ellipse(0, 0, R*0.95, R*0.7, 0, 0, Math.PI*2); ctx.fill();
+ const headR = R*0.52, hx = R*0.78, hy = 0;
+ ctx.beginPath(); ctx.arc(hx, hy, headR, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle = '#e1e9ef';
+ ctx.beginPath(); ctx.arc(hx - headR*0.4, hy - headR*0.62, headR*0.24, 0, Math.PI*2); ctx.fill();
+ ctx.beginPath(); ctx.arc(hx - headR*0.4, hy + headR*0.62, headR*0.24, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle = '#f4f7f9';
+ ctx.beginPath(); ctx.ellipse(hx + headR*0.55, hy, headR*0.55, headR*0.42, 0, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle = '#1d2b36';
+ ctx.beginPath(); ctx.ellipse(hx + headR*0.95, hy, headR*0.16, headR*0.13, 0, 0, Math.PI*2); ctx.fill();
+ ctx.fillStyle = '#12222e';
+ ctx.beginPath(); ctx.arc(hx + headR*0.25, hy - headR*0.28, headR*0.12, 0, Math.PI*2); ctx.fill();
+ ctx.strokeStyle = '#9fb0be'; ctx.lineWidth = 1.4*U;
+ for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(R*0.52, s*R*0.45 - 3*U); ctx.lineTo(R*0.52, s*R*0.45 + 3*U); ctx.stroke(); }
+ ctx.restore();
+}
+
+function drawStar(cx,cy,outer,inner,points,rot){
+ ctx.beginPath();
+ for(let i=0;i<points*2;i++){
+  const r = i%2===0 ? outer : inner;
+  const a = rot + i*Math.PI/points;
+  const x = cx + Math.cos(a)*r, y = cy + Math.sin(a)*r;
+  if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+ }
+ ctx.closePath(); ctx.fill();
 }
 
 function draw(){
  ctx.clearRect(0,0,W,H);
  const g=ctx.createRadialGradient(W*.5,H*.35,10,W*.5,H*.5,Math.max(W,H)*.78);
  g.addColorStop(0,'#dff4fc');g.addColorStop(.52,'#a4dbf3');g.addColorStop(1,'#6cb9de');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle='#57a7cf';ctx.lineWidth=1.2;
- for(let i=0;i<12;i++){const y=(i/12)*H+Math.sin(i*8)*18;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(W*.3,y-25,W*.65,y+30,W,y-10);ctx.stroke();}
+
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+ const worldGrad=ctx.createLinearGradient(0,0,WORLD.w,WORLD.h);
+ worldGrad.addColorStop(0,'#dff4fc');worldGrad.addColorStop(.55,'#a8def3');worldGrad.addColorStop(1,'#82c8e8');
+ ctx.fillStyle=worldGrad;ctx.fillRect(0,0,WORLD.w,WORLD.h);
+ ctx.save();ctx.globalAlpha=.25;ctx.strokeStyle='#57a7cf';ctx.lineWidth=1.2;
+ for(let i=0;i<28;i++){const y=(i/28)*WORLD.h+Math.sin(i*8)*18;ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(WORLD.w*.3,y-25,WORLD.w*.65,y+30,WORLD.w,y-10);ctx.stroke();}
  ctx.restore();
  for(const s of snow){ctx.globalAlpha=s.a;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+
+ // Снежные насыпи вместо идеального прямоугольника.
+ drawSnowBanks();
+
  drawWindWaves();
- 
+
  for(const c of cracks){
   const cl = c.len * U, cw = c.w * U;
   if(!drawImage('crack',c.x,c.y,cl,cw,c.angle)){
@@ -503,7 +1292,6 @@ function draw(){
    ctx.beginPath();ctx.moveTo(-cl/2,0);ctx.lineTo(-cl*.25,-7*U);ctx.lineTo(-cl*.12,5*U);ctx.lineTo(0,-8*U);ctx.lineTo(cl*.18,6*U);ctx.lineTo(cl/2,0);ctx.lineTo(cl*.28,5*U);ctx.lineTo(0,3*U);ctx.lineTo(-cl*.3,6*U);ctx.closePath();ctx.fill();ctx.restore();
   }
  }
- 
  for(const o of rocks){
   const rr = o.r * U;
   ctx.save();ctx.globalAlpha=.22;ctx.fillStyle='#195575';ctx.beginPath();ctx.ellipse(o.x+5*U,o.y+10*U,rr*.9,rr*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
@@ -513,18 +1301,21 @@ function draw(){
    ctx.strokeStyle='#d9f8ff';ctx.lineWidth=2;ctx.stroke();
   }
  }
- 
- for(const c of chicks)if(!c.got){
+ for(const h of sealHoles) drawSealHole(h);
+
+ for(const c of chicks){
+  if(c.got) continue;
   const bob=Math.sin(elapsed*3+c.bob)*4*U;
   const rr = c.r * U;
-  ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#ffd86b';ctx.beginPath();ctx.arc(c.x,c.y+bob,rr*1.4,0,Math.PI*2);ctx.fill();ctx.restore();
-  if(!drawImage('chick',c.x,c.y+bob,rr*2.5,rr*2.5)){
-   ctx.fillStyle='#fff4d1';ctx.beginPath();ctx.ellipse(c.x,c.y+bob,rr*.76,rr*.94,0,0,Math.PI*2);ctx.fill();
+  const age = (now()-c.spawnTime)/400;
+  const pop = age<1 ? 0.4 + 0.6*age : 1;
+  ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#ffd86b';ctx.beginPath();ctx.arc(c.x,c.y+bob,rr*1.4*pop,0,Math.PI*2);ctx.fill();ctx.restore();
+  if(!drawImage('chick',c.x,c.y+bob,rr*2.5*pop,rr*2.5*pop)){
+   ctx.fillStyle='#fff4d1';ctx.beginPath();ctx.ellipse(c.x,c.y+bob,rr*.76*pop,rr*.94*pop,0,0,Math.PI*2);ctx.fill();
    ctx.fillStyle='#f5ad42';ctx.beginPath();ctx.moveTo(c.x-5*U,c.y+bob-2*U);ctx.lineTo(c.x+6*U,c.y+bob+1*U);ctx.lineTo(c.x-4*U,c.y+bob+4*U);ctx.fill();
    ctx.fillStyle='#263d4b';ctx.beginPath();ctx.arc(c.x-4*U,c.y+bob-5*U,2*U,0,Math.PI*2);ctx.fill();
   }
  }
- 
  for(const f of fishes)if(!f.got){
   const bob=Math.sin(elapsed*4+f.bob)*3*U;
   const rr = f.r * U;
@@ -536,16 +1327,38 @@ function draw(){
   }
  }
 
+ for(const b of bears) drawBear(b);
+
  const speed=Math.hypot(player.vx,player.vy);
  if(speed>1){ctx.save();ctx.globalAlpha=clamp(speed/14,0,.45);ctx.strokeStyle='#fff';ctx.lineWidth=5*U;ctx.lineCap='round';ctx.setLineDash([5*U,10*U]);
   ctx.beginPath();ctx.moveTo(player.x-player.vx*2.2,player.y-player.vy*2.2);ctx.lineTo(player.x-player.vx*7,player.y-player.vy*7);ctx.stroke();ctx.restore();}
- 
+
  ctx.save();ctx.globalAlpha=.2;ctx.fillStyle='#114c69';ctx.beginPath();ctx.ellipse(player.x+4*U,player.y+9*U,player.r*U*.9,player.r*U*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();
- 
+
  drawPenguin(player.x,player.y,player.r);
- 
- for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+
+ for(const p of particles){
+  const alpha = clamp(p.life/p.max,0,1);
+  ctx.globalAlpha = alpha;
+  if(p.ring){
+   ctx.strokeStyle = p.color;
+   ctx.lineWidth = Math.max(1.5*U, 5*U*alpha);
+   ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.stroke();
+  } else if(p.star){
+   ctx.fillStyle = p.color;
+   ctx.shadowColor = p.color; ctx.shadowBlur = 8;
+   drawStar(p.x, p.y, p.r*(0.6+0.6*alpha), p.r*0.45*(0.6+0.6*alpha), 5, p.rot);
+   ctx.shadowBlur = 0;
+  } else {
+   ctx.fillStyle=p.color;
+   ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  }
+ }
+ ctx.globalAlpha=1;
+ ctx.restore();
  if(state.flash>0){ctx.fillStyle=`rgba(255,90,90,${state.flash*.55})`;ctx.fillRect(0,0,W,H);}
+
+ if(state.mode==='playing') drawChickPointer();
 }
 
 function loop(t){
@@ -557,24 +1370,23 @@ function loop(t){
 let lastTap=0;
 canvas.addEventListener('pointerdown',e=>{
  if(state.mode!=='playing')return;
- pointer={x:e.clientX,y:e.clientY,id:e.pointerId};
- currentPointerPos={x:e.clientX,y:e.clientY};
+ const worldPos=screenToWorld(e.clientX,e.clientY);
+ pointer={x:worldPos.x,y:worldPos.y,id:e.pointerId};
+ currentPointerPos={x:worldPos.x,y:worldPos.y};
  canvas.setPointerCapture(e.pointerId);
  const t=now(); if(t-lastTap<330) brake(); lastTap=t;
 });
-
 canvas.addEventListener('pointermove',e=>{
  if(!pointer||pointer.id!==e.pointerId)return;
- currentPointerPos={x:e.clientX,y:e.clientY};
+ currentPointerPos=screenToWorld(e.clientX,e.clientY);
 });
-
 canvas.addEventListener('pointerup',e=>{
  if(!pointer||pointer.id!==e.pointerId)return;
- const dx=e.clientX-pointer.x, dy=e.clientY-pointer.y;
+ const releasePos=screenToWorld(e.clientX,e.clientY);
+ const dx=releasePos.x-pointer.x, dy=releasePos.y-pointer.y;
  pointer=null; currentPointerPos=null;
  if(Math.hypot(dx,dy)>12) impulse(dx,dy);
 });
-
 canvas.addEventListener('pointercancel',()=>{ pointer=null; currentPointerPos=null; });
 
 window.addEventListener('keydown',e=>{
@@ -588,12 +1400,211 @@ $('jumpBtn').addEventListener('click',jump);
 $('brakeBtn').addEventListener('click',brake);
 $('startBtn').addEventListener('click',begin);
 $('pauseBtn').addEventListener('click',togglePause);
+$('toMenuBtn').addEventListener('click', goToMainMenu);
 
 function togglePause(){
  if(state.mode==='playing'){
-  state.mode='paused';$('panelTitle').textContent='Пауза';$('panelText').textContent='Передохни немного. Лёд никуда не денется.';$('startBtn').textContent='ПРОДОЛЖИТЬ';$('overlay').style.display='grid';
- }else if(state.mode==='paused'){state.mode='playing';$('overlay').style.display='none';}
+  state.mode='paused';
+  $('panelTitle').textContent='Пауза';
+  $('panelText').textContent='Передохни немного. Лёд никуда не денется.';
+  $('panelCoins').style.display='none';
+  $('startBtn').textContent='ПРОДОЛЖИТЬ';
+  $('shopBtn').style.display='none';
+  $('achBtn').style.display='none';
+  $('toMenuBtn').style.display='block';
+  $('overlay').style.display='grid';
+  $('menuCoinBox').style.display='flex';
+ } else if(state.mode==='paused'){
+  state.mode='playing'; $('overlay').style.display='none'; $('menuCoinBox').style.display='none';
+ }
 }
+
+function goToMainMenu(){
+ state.mode='menu';
+ $('overlay').style.display='grid';
+ $('topbar').style.display='none';
+ $('bottomUI').style.display='none';
+ $('energyWrap').style.display='none';
+ $('shopOverlay').style.display='none';
+ $('achOverlay').style.display='none';
+ $('menuCoinBox').style.display='flex';
+ $('panelTitle').textContent='Frosty Slide';
+ $('panelText').textContent='Исследуй большую ледяную территорию: камера следует за пингвином, а по краям карты его ждут безопасные ледяные стены. Собирай птенцов, рыбу и обходи препятствия!';
+ $('panelCoins').style.display='none';
+ $('startBtn').textContent='НАЧАТЬ ИГРУ';
+ $('shopBtn').style.display='block';
+ $('achBtn').style.display='block';
+ $('toMenuBtn').style.display='none';
+ updateUI();
+ updateMenuCoins();
+}
+
+// ---------- Магазин ----------
+let shopTab = 'skins';
+
+function openShop(){
+ shopTab = 'skins';
+ renderShop();
+ $('shopOverlay').style.display='grid';
+}
+function closeShop(){
+ $('shopOverlay').style.display='none';
+ updateMenuCoins();
+}
+function updateMenuCoins(){
+ const el = $('panelCoins');
+ const box = $('menuCoinBox');
+ const showBox = (state.mode==='menu' || state.mode==='paused' || state.mode==='won' || state.mode==='lost');
+ box.style.display = showBox ? 'flex' : 'none';
+ $('menuCoinValue').textContent = save.coins;
+
+ if(state.mode==='menu'){
+  el.style.display='none';
+ } else if(state.mode==='won'||state.mode==='lost'){
+  el.style.display='block';
+  el.textContent = state.sessionCoins>0 ? `+${state.sessionCoins} ★ за заезд` : `0 ★ за заезд`;
+ } else {
+  el.style.display='none';
+ }
+ updateBadges();
+}
+
+function renderShop(){
+ $('shopCoins').textContent = save.coins;
+ document.querySelectorAll('.shop-tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===shopTab));
+ const body = $('shopBody');
+ body.innerHTML = '';
+ if(shopTab==='skins'){
+  const grid = document.createElement('div');
+  grid.className = 'shop-grid';
+  for(const sk of SKINS){
+   const owned = save.skins.includes(sk.id);
+   const equipped = save.equipped === sk.id;
+   const item = document.createElement('div');
+   item.className = 'shop-item' + (equipped?' equipped':'') + (owned?' owned':'');
+   const sw = document.createElement('div');
+   sw.className = 'swatch';
+   sw.style.background = `linear-gradient(145deg,${sk.body},${sk.belly})`;
+   if(skinSpriteReady(sk.id)){
+    const im = document.createElement('img');
+    im.src = `assets/skin_${sk.id}.png`;
+    im.alt = sk.name;
+    sw.appendChild(im);
+   }
+   const nm = document.createElement('div'); nm.className='name'; nm.textContent=sk.name;
+   const sub = document.createElement('div'); sub.className='sub'; sub.textContent = owned?'Куплено':'Цена';
+   const pr = document.createElement('div'); pr.className='price'; pr.textContent = owned?'':(sk.price+' ★');
+   item.append(sw, nm, sub, pr);
+
+   const btn = document.createElement('button');
+   btn.className = 'buy-btn' + (equipped?' equipped':(owned?' equip':''));
+   if(equipped){ btn.textContent='НАДЕТО'; btn.disabled=true; }
+   else if(owned){
+    btn.textContent='НАДЕТЬ'; btn.classList.add('equip');
+    btn.onclick=()=>{ save.equipped=sk.id; persist(); renderShop(); updateUI(); };
+   } else {
+    btn.textContent='КУПИТЬ';
+    btn.disabled = save.coins < sk.price;
+    btn.onclick=()=>{
+     if(save.coins < sk.price) return;
+     save.coins -= sk.price; save.skins.push(sk.id); save.equipped=sk.id; persist();
+     unlockAchievement('buy_skin');
+     if(SKINS.every(k=>save.skins.includes(k.id))) unlockAchievement('buy_all_skins');
+     renderShop(); updateUI();
+    };
+   }
+   item.appendChild(btn);
+   grid.appendChild(item);
+  }
+  body.appendChild(grid);
+ } else {
+  const wrap = document.createElement('div');
+  wrap.className = 'shop-grid';
+  for(const up of UPGRADES){
+   const lvl = save.upgrades[up.id];
+   const maxed = lvl >= MAX_UPGRADE_LEVEL;
+   const nextPrice = maxed ? 0 : up.prices[lvl-1];
+   const item = document.createElement('div');
+   item.className = 'shop-item' + (maxed?' owned':'');
+   const pips = Array.from({length:MAX_UPGRADE_LEVEL},(_,i)=>`<div class="upg-pip ${i<lvl?'on':''}"></div>`).join('');
+   item.innerHTML = `
+    <div class="name">${up.name}</div>
+    <div class="sub">${up.desc}</div>
+    <div class="upg-level">${pips}</div>
+    <div class="price">${maxed?'МАКС':(nextPrice+' ★')}</div>
+   `;
+   const btn = document.createElement('button');
+   btn.className='buy-btn';
+   if(maxed){ btn.textContent='МАКС. УРОВЕНЬ'; btn.disabled=true; }
+   else {
+    btn.textContent='УЛУЧШИТЬ';
+    btn.disabled = save.coins < nextPrice;
+    btn.onclick=()=>{
+     if(save.coins < nextPrice) return;
+     save.coins -= nextPrice; save.upgrades[up.id] = lvl+1; persist();
+     if(save.upgrades[up.id] >= 3) unlockAchievement('upgrade_3');
+     renderShop(); updateUI();
+    };
+   }
+   item.appendChild(btn);
+   wrap.appendChild(item);
+  }
+  body.appendChild(wrap);
+ }
+}
+
+$('shopBtn').addEventListener('click', openShop);
+$('shopClose').addEventListener('click', closeShop);
+document.querySelectorAll('.shop-tab').forEach(t=>{
+ t.addEventListener('click', ()=>{ shopTab = t.dataset.tab; renderShop(); });
+});
+
+// ---------- Достижения: меню ----------
+function openAch(){
+ renderAch();
+ $('achOverlay').style.display='grid';
+}
+function closeAch(){
+ $('achOverlay').style.display='none';
+ updateMenuCoins();
+}
+function renderAch(){
+ $('achCoins').textContent = save.coins;
+ const body = $('achBody');
+ body.innerHTML = '';
+ for(const a of ACHIEVEMENTS){
+  const st = save.ach[a.id] || {done:false, claimed:false};
+  const item = document.createElement('div');
+  item.className = 'ach-item' + (st.done?' done':'') + (st.claimed?' claimed':'');
+  const ico = document.createElement('div'); ico.className='ach-ico'; ico.textContent = a.icon;
+  const info = document.createElement('div'); info.className='ach-info';
+  info.innerHTML = `<div class="n">${a.name}</div><div class="d">${a.desc}</div>`;
+  const claim = document.createElement('div'); claim.className='ach-claim';
+  if(st.claimed){
+   claim.innerHTML = `<span class="got">Получено</span>`;
+  } else if(st.done){
+   const b = document.createElement('button');
+   b.textContent = `ЗАБРАТЬ ${a.reward} ★`;
+   b.onclick = ()=>{
+    save.ach[a.id].claimed = true;
+    save.coins += a.reward; persist();
+    renderAch(); updateUI(); updateMenuCoins();
+   };
+   claim.appendChild(b);
+  } else {
+   const b = document.createElement('button');
+   b.textContent = `${a.reward} ★`;
+   b.disabled = true;
+   claim.appendChild(b);
+  }
+  item.append(ico, info, claim);
+  body.appendChild(item);
+ }
+}
+$('achBtn').addEventListener('click', openAch);
+$('achClose').addEventListener('click', closeAch);
+
+updateMenuCoins();
 
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
